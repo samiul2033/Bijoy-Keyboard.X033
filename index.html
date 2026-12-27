@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bijoy Bangla Typing Practice Pro — বিজয় বাংলা টাইপিং</title>
+
+  <!-- PWA Meta Tags & Inline Web App Manifest -->
+  <meta name="theme-color" content="#0F766E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bijoy Typing Pro">
+  <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Bijoy%20Bangla%20Typing%20Pro%22%2C%22short_name%22%3A%22Bijoy%20Pro%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F7F5F0%22%2C%22theme_color%22%3A%22%230F766E%22%7D">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'sans-serif'],
+            bn: ['Hind Siliguri', 'Noto Sans Bengali', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter, Hind Siliguri, Noto Sans Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, [role="button"], .kbd-key, .pill-btn, .nav-tab {
+      touch-action: manipulation;
+    }
+
+    /* Unbroken Bangla Font Shaping (prevents dotted circles) */
+    .bn-text {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      letter-spacing: normal !important;
+      word-spacing: normal;
+      font-feature-settings: "kern" 1, "liga" 1;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Clean Scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(120, 113, 108, 0.55); }
+
+    /* Physical 5-Row Keyboard Keycaps & Highlights (No Neon Glows) */
+    .kbd-key {
+      position: relative;
+      transition: transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      user-select: none;
+    }
+    .kbd-key:active {
+      transform: translateY(1px);
+    }
+    .kbd-key.next-key {
+      background-color: #0F766E !important;
+      border-color: #115E59 !important;
+      color: #FFFFFF !important;
+    }
+    .kbd-key.next-key span {
+      color: #FFFFFF !important;
+      opacity: 0.96 !important;
+    }
+    .kbd-key.shift-active,
+    .kbd-key.shift-highlight {
+      background-color: #D97706 !important;
+      border-color: #B45309 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Subtle Finger Placement Guide bottom bars */
+    .finger-guide-on .kbd-key[data-finger="lp"] { box-shadow: inset 0 -3px 0 #E11D48; }
+    .finger-guide-on .kbd-key[data-finger="lr"] { box-shadow: inset 0 -3px 0 #EA580C; }
+    .finger-guide-on .kbd-key[data-finger="lm"] { box-shadow: inset 0 -3px 0 #CA8A04; }
+    .finger-guide-on .kbd-key[data-finger="li"] { box-shadow: inset 0 -3px 0 #16A34A; }
+    .finger-guide-on .kbd-key[data-finger="th"] { box-shadow: inset 0 -3px 0 #0F766E; }
+    .finger-guide-on .kbd-key[data-finger="ri"] { box-shadow: inset 0 -3px 0 #0284C7; }
+    .finger-guide-on .kbd-key[data-finger="rm"] { box-shadow: inset 0 -3px 0 #2563EB; }
+    .finger-guide-on .kbd-key[data-finger="rr"] { box-shadow: inset 0 -3px 0 #7C3AED; }
+    .finger-guide-on .kbd-key[data-finger="rp"] { box-shadow: inset 0 -3px 0 #C026D3; }
+
+    /* Error shake animation */
+    @keyframes shakeErr {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    .shake-error {
+      animation: shakeErr 0.18s ease-in-out;
+    }
+
+    /* Full Focus / Zen Mode */
+    body.zen-mode #app-header,
+    body.zen-mode #app-nav,
+    body.zen-mode #mode-sub-bar,
+    body.zen-mode #stats-strip,
+    body.zen-mode #hard-hint-banner,
+    body.zen-mode #row-hint-banner,
+    body.zen-mode #weak-hint-banner {
+      display: none !important;
+    }
+    body.zen-mode #exit-zen-btn {
+      display: inline-flex !important;
+    }
+
+    /* Printable Certificate Styling */
+    @media print {
+      body * { visibility: hidden !important; }
+      #cert-modal, #cert-modal * { visibility: visible !important; }
+      #cert-modal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #FFFFFF !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#F7F5F0] text-[#1C1917] dark:bg-[#09090B] dark:text-[#FAFAFA] min-h-screen transition-colors duration-200">
+
+  <!-- Floating Exit Zen Button -->
+  <button id="exit-zen-btn" type="button" class="hidden fixed top-3 right-3 z-50 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold shadow-lg hover:bg-[#115E59] no-print">
+    ✕ Exit Zen (Esc)
+  </button>
+
+  <div class="max-w-5xl mx-auto px-2.5 sm:px-5 py-3 sm:py-4 flex flex-col gap-3">
+
+    <!-- ==================== HEADER ==================== -->
+    <header id="app-header" class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#0F766E] text-white flex items-center justify-center font-bold text-lg bn-text shadow-sm">বি</div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold leading-tight bn-text text-[#1C1917] dark:text-[#FAFAFA]">বিজয় বাংলা টাইপিং</h1>
+            <span class="px-1.5 py-0.5 rounded-md bg-[#F0FDFA] dark:bg-teal-950/60 border border-[#99F6E4] dark:border-teal-800 text-[#0F766E] dark:text-teal-300 text-[9px] font-bold tracking-wide">PRO</span>
+          </div>
+          <p class="text-[10px] sm:text-[11px] text-[#57534E] dark:text-zinc-400">Classic Editorial • External USB/BT Keyboard Ready</p>
+        </div>
+      </div>
+
+      <!-- Quick Controls -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btn-install-pwa" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#F0FDFA] dark:bg-teal-950/40 text-[#0F766E] dark:text-teal-300 border border-[#99F6E4] dark:border-teal-800 hover:bg-[#CCFBF1] dark:hover:bg-teal-900/50" title="Install as an offline app">
+          📲 Install App
+        </button>
+
+        <button id="btn-zen" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] hover:bg-[#EAE6DF] dark:hover:bg-zinc-700 text-[#1C1917] dark:text-[#FAFAFA] border border-[#E5E0D8] dark:border-[#3F3F46]" title="Full Focus / Zen Mode">
+          🧘 Zen Mode
+        </button>
+
+        <div class="inline-flex items-center rounded-xl border border-[#E5E0D8] dark:border-[#3F3F46] bg-[#F7F5F0] dark:bg-[#27272A] overflow-hidden">
+          <button id="btn-metronome" type="button" class="px-2 py-1.5 text-[11px] font-semibold hover:bg-[#EAE6DF] dark:hover:bg-zinc-700 text-[#1C1917] dark:text-[#FAFAFA]" title="Toggle Audio Metronome">⏱️ Off</button>
+          <select id="metronome-bpm" class="bg-transparent text-[10px] font-mono font-bold text-[#57534E] dark:text-zinc-300 pr-1.5 pl-0.5 py-1.5 border-l border-[#E5E0D8] dark:border-[#3F3F46] focus:outline-none" title="Metronome BPM">
+            <option value="40">40</option>
+            <option value="60" selected>60</option>
+            <option value="80">80</option>
+            <option value="100">100</option>
+            <option value="120">120</option>
+          </select>
+        </div>
+
+        <div class="inline-flex items-center rounded-xl border border-[#E5E0D8] dark:border-[#3F3F46] bg-[#F7F5F0] dark:bg-[#27272A] overflow-hidden">
+          <button id="btn-font-dec" type="button" class="px-2 py-1.5 text-[11px] font-bold hover:bg-[#EAE6DF] dark:hover:bg-zinc-700 text-[#1C1917] dark:text-[#FAFAFA]" title="Decrease font size">A-</button>
+          <span id="font-size-label" class="px-1.5 py-1.5 text-[11px] font-mono text-[#57534E] dark:text-zinc-400 border-x border-[#E5E0D8] dark:border-[#3F3F46]">24</span>
+          <button id="btn-font-inc" type="button" class="px-2 py-1.5 text-[11px] font-bold hover:bg-[#EAE6DF] dark:hover:bg-zinc-700 text-[#1C1917] dark:text-[#FAFAFA]" title="Increase font size">A+</button>
+        </div>
+
+        <button id="btn-toggle-kbd" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] hover:bg-[#EAE6DF] dark:hover:bg-zinc-700 text-[#1C1917] dark:text-[#FAFAFA] border border-[#E5E0D8] dark:border-[#3F3F46]" title="Show/Hide On-screen Keyboard">
+          ⌨️ Hide Kbd
+        </button>
+
+        <button id="btn-sound" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] hover:bg-[#EAE6DF] dark:hover:bg-zinc-700 text-[#1C1917] dark:text-[#FAFAFA] border border-[#E5E0D8] dark:border-[#3F3F46]" title="Toggle Keystroke Sound">
+          🔊
+        </button>
+
+        <button id="btn-theme" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] hover:bg-[#EAE6DF] dark:hover:bg-zinc-700 text-[#1C1917] dark:text-[#FAFAFA] border border-[#E5E0D8] dark:border-[#3F3F46]" title="Toggle Paper Light / Minimal Zinc Dark">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-blocking Toast Message -->
+    <div id="toast-msg" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1C1917] text-white dark:bg-[#FAFAFA] dark:text-[#09090B] text-xs font-semibold shadow-lg"></div>
+
+    <!-- ==================== NAVIGATION TABS ==================== -->
+    <nav id="app-nav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Practice Modes">
+      <button data-mode="random" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-[#0F766E] text-white border-[#0F766E] shadow-sm">
+        🎲 র‍্যান্ডম প্যারাগ্রাফ
+      </button>
+      <button data-mode="bankjob" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        🏛️ সরকারি/ব্যাংক পরীক্ষা
+      </button>
+      <button data-mode="formal" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        📄 আবেদন / চিঠি
+      </button>
+      <button data-mode="hard" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        🔥 কঠিন যুক্তবর্ণ
+      </button>
+      <button data-mode="speed1m" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        ⚡ ১ মিনিট স্পিড টেস্ট
+      </button>
+      <button data-mode="rowpractice" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        ⌨️ কিবোর্ড রো প্র্যাকটিস
+      </button>
+      <button data-mode="homerow" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        মৌলিক বর্ণ ও হোম রো
+      </button>
+      <button data-mode="kars" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        কার-চিহ্ন
+      </button>
+      <button data-mode="words" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        সাধারণ শব্দ
+      </button>
+      <button data-mode="custom" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        ✍️ কাস্টম টেক্সট
+      </button>
+      <button data-mode="stats" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        📊 অগ্রগতি / Stats
+      </button>
+      <button data-mode="cheat" type="button" class="nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60">
+        📋 চিটশিট
+      </button>
+    </nav>
+
+    <!-- ==================== PRACTICE SECTION ==================== -->
+    <main id="practice-section" class="flex flex-col gap-2.5 sm:gap-3">
+
+      <!-- Mode Sub-Controls Bar -->
+      <div id="mode-sub-bar" class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Random Difficulty Filter -->
+          <div id="ctrl-random" class="flex items-center gap-1.5 flex-wrap">
+            <span class="bn-text text-[11px] font-semibold text-[#57534E] dark:text-zinc-400">কঠিনতা:</span>
+            <button data-len="all" type="button" class="pill-btn len-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white">সব (100)</button>
+            <button data-len="easy" type="button" class="pill-btn len-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">সহজ (Easy)</button>
+            <button data-len="medium" type="button" class="pill-btn len-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">মাঝারি (Medium)</button>
+            <button data-len="hard" type="button" class="pill-btn len-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">কঠিন (Hard)</button>
+          </div>
+
+          <!-- Bank / Job Test Duration Selector -->
+          <div id="ctrl-bankjob" class="hidden flex items-center gap-1.5 flex-wrap">
+            <span class="bn-text text-[11px] font-semibold text-[#57534E] dark:text-zinc-400">সময়সীমা:</span>
+            <button data-dur="300" type="button" class="pill-btn job-dur-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white">৫ মিনিট (300s)</button>
+            <button data-dur="600" type="button" class="pill-btn job-dur-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">১০ মিনিট (600s)</button>
+          </div>
+
+          <!-- Formal Letter / Application Selector -->
+          <div id="ctrl-formal" class="hidden flex items-center gap-1.5 flex-wrap">
+            <span class="bn-text text-[11px] font-semibold text-[#57534E] dark:text-zinc-400">টেমপ্লেট:</span>
+            <button data-tpl="0" type="button" class="pill-btn formal-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white">চাকরির আবেদন</button>
+            <button data-tpl="1" type="button" class="pill-btn formal-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">ছুটির আবেদন</button>
+            <button data-tpl="2" type="button" class="pill-btn formal-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">ব্যাংক চিঠি</button>
+          </div>
+
+          <!-- Hard Juktakkhor Set Selector -->
+          <div id="ctrl-hard" class="hidden flex items-center gap-1.5 flex-wrap">
+            <span class="bn-text text-[11px] font-semibold text-[#57534E] dark:text-zinc-400">সেট:</span>
+            <button data-set="0" type="button" class="pill-btn hard-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white">সেট ১</button>
+            <button data-set="1" type="button" class="pill-btn hard-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">সেট ২</button>
+            <button data-set="2" type="button" class="pill-btn hard-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">সেট ৩</button>
+            <button data-set="3" type="button" class="pill-btn hard-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">বাক্য</button>
+          </div>
+
+          <!-- Row Practice Selector -->
+          <div id="ctrl-row" class="hidden flex items-center gap-1 flex-wrap">
+            <span class="bn-text text-[11px] font-semibold text-[#57534E] dark:text-zinc-400">রো:</span>
+            <button data-row="home_u" type="button" class="pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white">হোম (সাধারণ)</button>
+            <button data-row="home_s" type="button" class="pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">হোম (Shift)</button>
+            <button data-row="upper_u" type="button" class="pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">আপার (সাধারণ)</button>
+            <button data-row="upper_s" type="button" class="pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">আপার (Shift)</button>
+            <button data-row="lower_u" type="button" class="pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">লোয়ার (সাধারণ)</button>
+            <button data-row="lower_s" type="button" class="pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">লোয়ার (Shift)</button>
+            <button data-row="mixed" type="button" class="pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300">সব রো মিক্স</button>
+          </div>
+
+          <span id="mode-sub-label" class="hidden bn-text text-xs font-semibold text-[#0F766E] dark:text-teal-400"></span>
+        </div>
+
+        <div class="flex items-center gap-2 text-[11px] text-[#57534E] dark:text-zinc-400 font-semibold flex-wrap">
+          <button id="btn-weak-quick" type="button" class="bn-text px-2 py-0.5 rounded-lg bg-[#FFE4E6] text-[#BE123C] dark:bg-rose-500/15 dark:text-rose-300 text-[10px] font-bold hover:opacity-90">
+            🎯 দুর্বল অক্ষর প্র্যাকটিস
+          </button>
+          <span>Streak: <strong id="top-streak" class="text-[#D97706] font-mono">0</strong>🔥</span>
+          <span>|</span>
+          <span>Best: <strong id="top-best" class="text-[#0F766E] dark:text-teal-400 font-mono">0</strong> WPM</span>
+        </div>
+      </div>
+
+      <!-- Custom Text Panel with .txt File Import -->
+      <div id="custom-panel" class="hidden bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <label for="custom-textarea" class="block bn-text text-xs font-semibold text-[#57534E] dark:text-zinc-300">
+            আপনার নিজের বাংলা টেক্সট পেস্ট করুন অথবা লোকাল <code class="font-mono">.txt</code> ফাইল ইম্পোর্ট করুন:
+          </label>
+          <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F5F0] dark:bg-[#27272A] border border-[#D6D0C6] dark:border-[#3F3F46] text-[11px] font-semibold text-[#0F766E] dark:text-teal-300 hover:bg-[#EAE6DF]">
+            📂 Import .txt
+            <input id="custom-file-input" type="file" accept=".txt,text/plain" class="hidden">
+          </label>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <textarea id="custom-textarea" rows="2" class="bn-text flex-1 rounded-xl border border-[#D6D0C6] dark:border-[#3F3F46] bg-[#F7F5F0] dark:bg-[#27272A] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F766E]" placeholder="এখানে বাংলা প্যারাগ্রাফ লিখুন বা পেস্ট করুন..."></textarea>
+          <button id="btn-load-custom" type="button" class="bn-text px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-semibold shrink-0">
+            লোড করুন
+          </button>
+        </div>
+      </div>
+
+      <!-- Hint Banners -->
+      <div id="hard-hint-banner" class="hidden bg-[#FFFBEB] dark:bg-amber-950/30 border border-[#FDE68A] dark:border-amber-800/60 rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs text-[#92400E] dark:text-amber-200 bn-text">
+        <strong>যুক্তবর্ণ টিপস:</strong> দুটো ব্যঞ্জনবর্ণ যুক্ত করতে মাঝে <code class="font-mono font-bold px-1 rounded bg-amber-100 dark:bg-amber-900/50">g</code> (হসন্ত) চাপুন। যেমন: ক্ষ = k+g+N, জ্ঞ = u+g+I, স্ত্র = n+g+k+g+v
+      </div>
+      <div id="row-hint-banner" class="hidden bg-[#F0FDFA] dark:bg-teal-950/30 border border-[#99F6E4] dark:border-teal-800/60 rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs text-[#115E59] dark:text-teal-200 bn-text">
+        <span id="row-hint-text"></span>
+      </div>
+      <div id="weak-hint-banner" class="hidden bg-[#FFF1F2] dark:bg-rose-950/30 border border-[#FECDD3] dark:border-rose-800/60 rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs text-[#9F1239] dark:text-rose-200 bn-text">
+        <span id="weak-hint-text"></span>
+      </div>
+
+      <!-- Countdown Banner (1-Min Speed Test & Bank/Job Exam) -->
+      <div id="speed1m-banner" class="hidden bg-[#0F766E] text-white rounded-2xl px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 bn-text">
+          <span class="text-xl">⚡</span>
+          <div>
+            <div id="countdown-title" class="text-sm font-bold leading-tight">১ মিনিট স্পিড টেস্ট (60s Countdown)</div>
+            <div class="text-[11px] text-teal-100">প্রথম অক্ষর টাইপ করলেই সময় শুরু হবে!</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-teal-100">সময় বাকি</div>
+            <div id="countdown-display" class="text-2xl font-extrabold font-mono leading-none">01:00</div>
+          </div>
+          <div class="text-right border-l border-white/25 pl-4">
+            <div class="text-[10px] uppercase tracking-wider text-teal-100">শব্দ</div>
+            <div id="live-words-display" class="text-2xl font-extrabold font-mono leading-none">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Stats Strip -->
+      <div id="stats-strip" class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-xl py-2 px-1 text-center shadow-sm">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-[#78716C] dark:text-zinc-400">WPM</div>
+          <div id="stat-wpm" class="text-base sm:text-xl font-extrabold font-mono text-[#0F766E] dark:text-teal-400">0</div>
+        </div>
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-xl py-2 px-1 text-center shadow-sm">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-[#78716C] dark:text-zinc-400">NET</div>
+          <div id="stat-net" class="text-base sm:text-xl font-extrabold font-mono text-[#1C1917] dark:text-[#FAFAFA]">0</div>
+        </div>
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-xl py-2 px-1 text-center shadow-sm">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-[#78716C] dark:text-zinc-400">ACC</div>
+          <div id="stat-acc" class="text-base sm:text-xl font-extrabold font-mono text-[#2563EB] dark:text-blue-400">100%</div>
+        </div>
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-xl py-2 px-1 text-center shadow-sm">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-[#78716C] dark:text-zinc-400">TIME</div>
+          <div id="stat-time" class="text-base sm:text-xl font-extrabold font-mono text-[#1C1917] dark:text-zinc-200">0:00</div>
+        </div>
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-xl py-2 px-1 text-center shadow-sm">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold text-[#78716C] dark:text-zinc-400">MISS</div>
+          <div id="stat-mistakes" class="text-base sm:text-xl font-extrabold font-mono text-[#BE123C] dark:text-rose-400">0</div>
+        </div>
+      </div>
+
+      <!-- Main Typing Card -->
+      <section id="typing-card" class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col gap-3">
+        <!-- Lesson Header & Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFECE6] dark:border-[#3F3F46]">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="lesson-title" class="bn-text text-sm sm:text-base font-bold text-[#1C1917] dark:text-[#FAFAFA] leading-snug">র‍্যান্ডম প্যারাগ্রাফ</h2>
+              <span id="para-diff-badge" class="hidden bn-text px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800">সহজ</span>
+              <span id="para-queue-badge" class="hidden font-mono px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#F7F5F0] text-[#57534E] border border-[#E5E0D8] dark:bg-[#27272A] dark:text-zinc-300 dark:border-[#3F3F46]">প্যারা 1 / 100</span>
+            </div>
+            <p class="bn-text text-[11px] text-[#78716C] dark:text-zinc-400">Tip: ও-কার (ো) লিখতে বর্ণের আগে বা পরে <code class="font-mono font-semibold">c</code> + <code class="font-mono font-semibold">f</code> চাপুন। যুক্তাক্ষরের জন্য <code class="font-mono font-semibold">g</code> (হসন্ত)।</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-new-para" type="button" class="bn-text px-3 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold shadow-sm">
+              🎲 নতুন প্যারা
+            </button>
+            <button id="btn-restart" type="button" class="px-3 py-1.5 rounded-xl bg-[#F7F5F0] dark:bg-[#27272A] hover:bg-[#EAE6DF] dark:hover:bg-zinc-700 text-[#1C1917] dark:text-[#FAFAFA] border border-[#E5E0D8] dark:border-[#3F3F46] text-xs font-semibold">
+              ↻ Restart
+            </button>
+          </div>
+        </div>
+
+        <!-- Target Text Display (Unbroken Whole-Word Rendering) -->
+        <div id="target-display" class="bn-text max-h-44 sm:max-h-52 overflow-y-auto leading-relaxed tracking-normal select-none py-1 px-0.5 text-[#57534E] dark:text-zinc-300" style="font-size: 24px; line-height: 1.75;">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Typing Box Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span class="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-[#78716C] dark:text-zinc-400">
+            Typing Box (External USB/BT Keyboard Ready)
+          </span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="hidden sm:inline text-[10px] font-mono text-[#78716C] dark:text-zinc-500">Esc = রিস্টার্ট</span>
+            <button id="btn-engine-toggle" type="button" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold bg-[#F0FDFA] dark:bg-teal-950/50 text-[#0F766E] dark:text-teal-300 border border-[#99F6E4] dark:border-teal-800">
+              Engine: Bijoy Classic
+            </button>
+            <button id="btn-soft-kbd" type="button" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#1C1917] dark:text-[#FAFAFA] border border-[#E5E0D8] dark:border-[#3F3F46]">
+              Soft Kbd: Hide
+            </button>
+          </div>
+        </div>
+
+        <!-- Dedicated Visible Input Box -->
+        <input id="typing-input" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          class="bn-text w-full rounded-xl border-2 border-[#0F766E]/70 focus:border-[#0F766E] bg-[#FAFAF8] dark:bg-[#27272A] px-3.5 py-3 text-base sm:text-lg text-[#1C1917] dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 transition-colors"
+          placeholder="এখানে ক্লিক করে আপনার এক্সটার্নাল কিবোর্ডে টাইপ শুরু করুন..." />
+
+        <!-- Next Key Badge + Progress Counter + Bar -->
+        <div class="flex flex-col gap-1.5 pt-0.5">
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[#78716C] dark:text-zinc-400 font-medium">Next Key:</span>
+              <span id="next-key-bn" class="bn-text min-w-[26px] h-6 px-1.5 rounded-md bg-[#0F766E] text-white font-bold text-xs inline-flex items-center justify-center">—</span>
+              <span id="next-key-en" class="font-mono min-w-[26px] h-6 px-1.5 rounded-md bg-[#F7F5F0] dark:bg-[#27272A] border border-[#D6D0C6] dark:border-[#3F3F46] text-[#1C1917] dark:text-[#FAFAFA] font-semibold text-[11px] inline-flex items-center justify-center">—</span>
+              <span id="next-key-shift" class="hidden font-mono px-1.5 h-6 rounded-md bg-[#D97706] text-white font-bold text-[10px] inline-flex items-center justify-center">Shift</span>
+            </div>
+            <span id="progress-counter" class="font-mono text-[11px] font-semibold text-[#78716C] dark:text-zinc-400">0 / 0</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[#EAE6DF] dark:bg-[#27272A] overflow-hidden">
+            <div id="progress-bar" class="h-full bg-[#0F766E] transition-all duration-150" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Completion Result Card -->
+      <section id="result-card" class="hidden bg-white dark:bg-[#18181B] border-2 border-[#0F766E] rounded-2xl p-4 sm:p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 id="res-title" class="bn-text text-lg font-extrabold text-[#0F766E] dark:text-teal-400">অভিনন্দন! সেশন সম্পন্ন হয়েছে</h3>
+            <p class="bn-text text-xs text-[#57534E] dark:text-zinc-400">আপনার ফলাফল লোকাল হিস্ট্রিতে সেভ করা হয়েছে।</p>
+          </div>
+          <button id="btn-res-next" type="button" class="bn-text px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold shadow-sm">
+            নতুন প্যারা / আবার শুরু করুন
+          </button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="bg-[#F7F5F0] dark:bg-[#27272A] rounded-xl p-2.5 border border-[#E5E0D8] dark:border-[#3F3F46]">
+            <div class="text-[10px] uppercase font-semibold text-[#78716C]">মোট শব্দ</div>
+            <div id="res-words" class="text-xl font-extrabold font-mono text-[#1C1917] dark:text-[#FAFAFA]">0</div>
+          </div>
+          <div class="bg-[#F7F5F0] dark:bg-[#27272A] rounded-xl p-2.5 border border-[#E5E0D8] dark:border-[#3F3F46]">
+            <div class="text-[10px] uppercase font-semibold text-[#78716C]">Net WPM</div>
+            <div id="res-wpm" class="text-xl font-extrabold font-mono text-[#0F766E] dark:text-teal-400">0</div>
+          </div>
+          <div class="bg-[#F7F5F0] dark:bg-[#27272A] rounded-xl p-2.5 border border-[#E5E0D8] dark:border-[#3F3F46]">
+            <div class="text-[10px] uppercase font-semibold text-[#78716C]">Accuracy</div>
+            <div id="res-acc" class="text-xl font-extrabold font-mono text-[#2563EB] dark:text-blue-400">100%</div>
+          </div>
+          <div class="bg-[#F7F5F0] dark:bg-[#27272A] rounded-xl p-2.5 border border-[#E5E0D8] dark:border-[#3F3F46]">
+            <div class="text-[10px] uppercase font-semibold text-[#78716C]">ভুল (Mistakes)</div>
+            <div id="res-mistakes" class="text-xl font-extrabold font-mono text-[#BE123C] dark:text-rose-400">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5-ROW PHYSICAL ON-SCREEN BIJOY KEYBOARD ==================== -->
+      <section id="kbd-panel" class="bg-[#EAE6DF] dark:bg-[#18181B] border border-[#D6D0C6] dark:border-[#3F3F46] rounded-2xl p-1.5 sm:p-3 shadow-sm overflow-x-auto no-scrollbar">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-0.5">
+          <button id="btn-finger-guide" type="button" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold bg-white dark:bg-[#27272A] text-[#1C1917] dark:text-[#FAFAFA] border border-[#D6D0C6] dark:border-[#3F3F46] hover:border-[#0F766E]">
+            🖐️ Finger Guide: Off
+          </button>
+          <div id="finger-legend" class="hidden flex flex-wrap items-center gap-2 text-[9px] sm:text-[10px] font-semibold text-[#57534E] dark:text-zinc-400">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#E11D48]"></span>LP</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#EA580C]"></span>LR</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#CA8A04]"></span>LM</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>LI</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#0F766E]"></span>Thumb</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#0284C7]"></span>RI</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>RM</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span>RR</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#C026D3]"></span>RP</span>
+          </div>
+        </div>
+
+        <div id="kbd-container" class="flex flex-col gap-1 sm:gap-1.5 w-full min-w-[330px]">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 mt-2.5 text-[10px] sm:text-[11px] font-medium text-[#57534E] dark:text-zinc-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span> Next Key</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span> Hold Shift</span>
+          <span class="bn-text">ইংরেজি কিবোর্ডে সরাসরি বিজয় নিয়মে টাইপ করুন</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STATS / PROGRESS & HEATMAP SECTION ==================== -->
+    <section id="stats-section" class="hidden flex flex-col gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-xs font-semibold text-[#78716C] uppercase">Best WPM</div>
+          <div id="st-best-wpm" class="text-3xl font-extrabold font-mono text-[#0F766E] dark:text-teal-400 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-xs font-semibold text-[#78716C] uppercase">Daily Streak</div>
+          <div id="st-streak" class="text-3xl font-extrabold font-mono text-[#D97706] mt-1">0d</div>
+        </div>
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-xs font-semibold text-[#78716C] uppercase">Total Chars</div>
+          <div id="st-total-chars" class="text-3xl font-extrabold font-mono text-[#1C1917] dark:text-[#FAFAFA] mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-4 text-center shadow-sm">
+          <div class="text-xs font-semibold text-[#78716C] uppercase">Sessions</div>
+          <div id="st-sessions" class="text-3xl font-extrabold font-mono text-[#2563EB] dark:text-blue-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Error Heatmap Card -->
+      <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="bn-text text-base font-bold text-[#1C1917] dark:text-[#FAFAFA]">ভুল অক্ষরের হিটম্যাপ (Weak Key Error Heatmap)</h3>
+            <p class="bn-text text-[11px] text-[#57534E] dark:text-zinc-400">সবুজ = নির্ভুল, হলুদ = মাঝে মাঝে ভুল, লাল = বারবার ভুল</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-practice-weak" type="button" class="bn-text text-xs px-3 py-1.5 rounded-lg bg-[#0F766E] text-white font-semibold hover:bg-[#115E59]">🎯 দুর্বল অক্ষর প্র্যাকটিস</button>
+            <button id="btn-reset-heatmap" type="button" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#FFE4E6] text-[#BE123C] dark:bg-rose-500/15 dark:text-rose-400 font-semibold">Reset Heatmap</button>
+          </div>
+        </div>
+        <div id="top-weak-keys" class="flex flex-wrap gap-1.5 mb-3 text-xs bn-text"></div>
+        <div id="heatmap-container" class="flex flex-col gap-1 sm:gap-1.5 w-full">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="bn-text text-base font-bold text-[#1C1917] dark:text-[#FAFAFA]">সাম্প্রতিক ইতিহাস (Recent History)</h3>
+          <button id="btn-clear-stats" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-[#FFE4E6] text-[#BE123C] dark:bg-rose-500/15 dark:text-rose-400 font-semibold">Clear History</button>
+        </div>
+        <div id="history-list" class="flex flex-col gap-2 text-xs sm:text-sm">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHEAT SHEET SECTION ==================== -->
+    <section id="cheat-section" class="hidden flex flex-col gap-3">
+      <div class="bg-white dark:bg-[#18181B] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-2xl p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="bn-text text-base font-bold text-[#1C1917] dark:text-[#FAFAFA]">বিজয় ক্লাসিক চিটশিট (Bijoy Key Map)</h3>
+            <p class="bn-text text-xs text-[#57534E] dark:text-zinc-400">যেকোনো ইংরেজি বা বাংলা অক্ষর লিখে খুঁজুন।</p>
+          </div>
+          <input id="cheat-search" type="text" placeholder="Search (e.g. ক, j, G, ?)..." class="rounded-xl border border-[#D6D0C6] dark:border-[#3F3F46] bg-[#F7F5F0] dark:bg-[#27272A] px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+        </div>
+        <div id="cheat-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== PRINTABLE CERTIFICATE MODAL (GOVT/BANK EXAM) ==================== -->
+  <div id="cert-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFEFA] text-[#1C1917] border-4 border-double border-[#0F766E] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-center">
+      <div class="text-xs font-bold uppercase tracking-widest text-[#0F766E]">Official Typing Assessment</div>
+      <h2 class="bn-text text-2xl font-extrabold mt-1">বিজয় বাংলা টাইপিং সনদপত্র</h2>
+      <p class="bn-text text-xs text-[#57534E] mt-1">সরকারি ও ব্যাংক জব স্ট্যান্ডার্ড প্র্যাকটিস টেস্ট</p>
+      <div class="my-4 border-y border-[#E5E0D8] py-4 grid grid-cols-2 gap-3 text-left text-sm">
+        <div><span class="text-[#78716C] text-xs block">Gross WPM</span><strong id="cert-gross" class="font-mono text-lg">0</strong></div>
+        <div><span class="text-[#78716C] text-xs block">Official Net WPM</span><strong id="cert-net" class="font-mono text-lg text-[#0F766E]">0</strong></div>
+        <div><span class="text-[#78716C] text-xs block">Accuracy</span><strong id="cert-acc" class="font-mono text-lg text-[#2563EB]">100%</strong></div>
+        <div><span class="text-[#78716C] text-xs block">Total Words</span><strong id="cert-words" class="font-mono text-lg">0</strong></div>
+        <div><span class="text-[#78716C] text-xs block">Mistakes</span><strong id="cert-mistakes" class="font-mono text-lg text-[#BE123C]">0</strong></div>
+        <div><span class="text-[#78716C] text-xs block">Date & Time</span><strong id="cert-date" class="font-mono text-xs">--</strong></div>
+      </div>
+      <div class="no-print flex items-center justify-center gap-2 mt-4">
+        <button id="btn-print-cert" type="button" class="px-4 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#115E59]">🖨️ Print / Save PDF</button>
+        <button id="btn-close-cert" type="button" class="px-4 py-2 rounded-xl bg-[#EAE6DF] text-[#1C1917] text-xs font-bold hover:bg-[#D6D0C6]">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP SCRIPT (CLEAN, SINGLE-DEF, IIFE) ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. BIJOY CLASSIC KEY MAPS (Exact 5-Row Physical Bijoy Classic Layout)
+      const UNSHIFTED_MAP = {
+        '`': '‘', '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯', '0': '০', '-': '-', '=': '=',
+        'q': 'ঙ', 'w': 'য', 'e': 'ড', 'r': 'প', 't': 'ট', 'y': 'চ', 'u': 'জ', 'i': 'হ', 'o': 'গ', 'p': 'ড়', '[': '[', ']': ']', '\\': 'ৎ',
+        'a': 'ৃ', 's': 'ু', 'd': 'ি', 'f': 'া', 'g': '্', 'h': 'ব', 'j': 'ক', 'k': 'ত', 'l': 'দ', ';': ';', "'": '’',
+        'z': '্র', 'x': 'ও', 'c': 'ে', 'v': 'র', 'b': 'ন', 'n': 'স', 'm': 'ম', ',': ',', '.': '.', '/': '/'
+      };
+
+      const SHIFTED_MAP = {
+        '~': '“', '!': '!', '@': '@', '#': '#', '$': '৳', '%': '%', '^': '^', '&': 'ঁ', '*': '*', '(': '(', ')': ')', '_': '_', '+': '+',
+        'Q': 'ং', 'W': 'য়', 'E': 'ঢ', 'R': 'ফ', 'T': 'ঠ', 'Y': 'ছ', 'U': 'ঝ', 'I': 'ঞ', 'O': 'ঘ', 'P': 'ঢ়', '{': '{', '}': '}', '|': 'ঃ',
+        'A': 'র্', 'S': 'ূ', 'D': 'ী', 'F': 'অ', 'G': '।', 'H': 'ভ', 'J': 'খ', 'K': 'থ', 'L': 'ধ', ':': ':', '"': '”',
+        'Z': '্য', 'X': 'ৗ', 'C': 'ৈ', 'V': 'ল', 'B': 'ণ', 'N': 'ষ', 'M': 'শ', '<': '<', '>': '>', '?': '?'
+      };
+
+      const SHIFT_KEY_MAP = {
+        '`': '~', '1': '!', '2': '@', '3': '#', '4': '$', '5': '%', '6': '^', '7': '&', '8': '*', '9': '(', '0': ')', '-': '_', '=': '+',
+        '[': '{', ']': '}', '\\': '|', ';': ':', "'": '"', ',': '<', '.': '>', '/': '?'
+      };
+
+      const VOWEL_AFTER_G = {
+        'f': 'আ', 'd': 'ই', 'D': 'ঈ', 's': 'উ', 'S': 'ঊ', 'a': 'ঋ', 'c': 'এ', 'C': 'ঐ', 'x': 'ও', 'X': 'ঔ'
+      };
+
+      const PRE_BASE_KARS = new Set(['ি', 'ে', 'ৈ']);
+
+      const CHAR_TO_KEY = {};
+      Object.entries(UNSHIFTED_MAP).forEach(([en, bn]) => {
+        if (!CHAR_TO_KEY[bn]) CHAR_TO_KEY[bn] = { code: en.toLowerCase(), en: en.toUpperCase(), shift: false };
+      });
+      Object.entries(SHIFTED_MAP).forEach(([en, bn]) => {
+        if (!CHAR_TO_KEY[bn]) CHAR_TO_KEY[bn] = { code: en.toLowerCase(), en: en.toUpperCase(), shift: true };
+      });
+      // Explicit Bijoy overrides
+      CHAR_TO_KEY['্'] = { code: 'g', en: 'G', shift: false };
+      CHAR_TO_KEY['।'] = { code: 'g', en: 'Shift+G', shift: true };
+      CHAR_TO_KEY['৳'] = { code: '4', en: 'Shift+4', shift: true };
+      CHAR_TO_KEY['ঁ'] = { code: '7', en: 'Shift+7', shift: true };
+      CHAR_TO_KEY['ঃ'] = { code: '\\', en: 'Shift+\\', shift: true };
+      CHAR_TO_KEY['ৎ'] = { code: '\\', en: '\\', shift: false };
+      CHAR_TO_KEY['ি'] = { code: 'd', en: 'D', shift: false };
+      CHAR_TO_KEY['ে'] = { code: 'c', en: 'C', shift: false };
+      CHAR_TO_KEY['ৈ'] = { code: 'c', en: 'Shift+C', shift: true };
+      CHAR_TO_KEY['ো'] = { code: 'c', en: 'c+f', shift: false };
+      CHAR_TO_KEY['ৌ'] = { code: 'c', en: 'C+f', shift: true };
+      CHAR_TO_KEY[' '] = { code: 'space', en: 'Space', shift: false };
+      CHAR_TO_KEY['আ'] = { code: 'f', en: 'g+f', shift: false };
+      CHAR_TO_KEY['ই'] = { code: 'd', en: 'g+d', shift: false };
+      CHAR_TO_KEY['ঈ'] = { code: 'd', en: 'g+D', shift: true };
+      CHAR_TO_KEY['উ'] = { code: 's', en: 'g+s', shift: false };
+      CHAR_TO_KEY['ঊ'] = { code: 's', en: 'g+S', shift: true };
+      CHAR_TO_KEY['ঋ'] = { code: 'a', en: 'g+a', shift: false };
+      CHAR_TO_KEY['এ'] = { code: 'c', en: 'g+c', shift: false };
+      CHAR_TO_KEY['ঐ'] = { code: 'c', en: 'g+C', shift: true };
+      CHAR_TO_KEY['ও'] = { code: 'x', en: 'g+x', shift: false };
+      CHAR_TO_KEY['ঔ'] = { code: 'x', en: 'g+X', shift: true };
+      CHAR_TO_KEY['?'] = { code: '/', en: 'Shift+/', shift: true };
+      CHAR_TO_KEY['/'] = { code: '/', en: '/', shift: false };
+      CHAR_TO_KEY[':'] = { code: ';', en: 'Shift+;', shift: true };
+      CHAR_TO_KEY[';'] = { code: ';', en: ';', shift: false };
+      CHAR_TO_KEY['"'] = { code: "'", en: "Shift+'", shift: true };
+      CHAR_TO_KEY["'"] = { code: "'", en: "'", shift: false };
+      CHAR_TO_KEY['“'] = { code: '`', en: 'Shift+`', shift: true };
+      CHAR_TO_KEY['‘'] = { code: '`', en: '`', shift: false };
+      CHAR_TO_KEY['”'] = { code: "'", en: "Shift+'", shift: true };
+      CHAR_TO_KEY['’'] = { code: "'", en: "'", shift: false };
+      CHAR_TO_KEY['!'] = { code: '1', en: 'Shift+1', shift: true };
+      CHAR_TO_KEY['-'] = { code: '-', en: '-', shift: false };
+      CHAR_TO_KEY['='] = { code: '=', en: '=', shift: false };
+      CHAR_TO_KEY['+'] = { code: '=', en: 'Shift+=', shift: true };
+      CHAR_TO_KEY['_'] = { code: '-', en: 'Shift+-', shift: true };
+      CHAR_TO_KEY[','] = { code: ',', en: ',', shift: false };
+      CHAR_TO_KEY['.'] = { code: '.', en: '.', shift: false };
+
+      // Physical 5-Row Bijoy Keyboard Structure
+      const KBD_ROWS = [
+        ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'BACKSPACE'],
+        ['TAB', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']'],
+        ['CAPS', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', "'", '\\', 'ENTER'],
+        ['SHIFT_L', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 'SHIFT_R'],
+        ['CTRL_L', 'WIN_L', 'ALT_L', 'SPACE', 'ALT_R', 'WIN_R', 'MENU', 'CTRL_R']
+      ];
+
+      const FINGER_MAP = {
+        '`':'lp','1':'lp','TAB':'lp','q':'lp','CAPS':'lp','a':'lp','SHIFT_L':'lp','z':'lp','CTRL_L':'lp','WIN_L':'lp',
+        '2':'lr','w':'lr','s':'lr','x':'lr',
+        '3':'lm','e':'lm','d':'lm','c':'lm',
+        '4':'li','5':'li','r':'li','t':'li','f':'li','g':'li','v':'li','b':'li',
+        'ALT_L':'th','SPACE':'th','ALT_R':'th',
+        '6':'ri','7':'ri','y':'ri','u':'ri','h':'ri','j':'ri','n':'ri','m':'ri',
+        '8':'rm','i':'rm','k':'rm',',':'rm',
+        '9':'rr','o':'rr','l':'rr','.':'rr',
+        '0':'rp','-':'rp','=':'rp','p':'rp','[':'rp',']':'rp',';':'rp',"'":'rp','\\':'rp','/':'rp','BACKSPACE':'rp','ENTER':'rp','SHIFT_R':'rp','WIN_R':'rp','MENU':'rp','CTRL_R':'rp'
+      };
+
+      // 2. 100 UNIQUE RANDOM PARAGRAPHS (35 EASY + 35 MEDIUM + 30 HARD)
+      const RANDOM_PARAGRAPHS = [
+        // EASY (35)
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: আত্মবিশ্বাস', text: 'নিজের প্রতি বিশ্বাস রাখুন। আপনি যদি মনে করেন আপনি পারবেন, তবে অর্ধেক কাজ সেখানেই শেষ হয়ে যায়।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: সময়ানুবর্তিতা', text: 'সময়ের কাজ সময়ে শেষ করা ভালো অভ্যাস। প্রতিদিন অন্তত বিশ মিনিট বাংলা টাইপিং অনুশীলন করুন।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: মনোভাব', text: 'আমাদের ইতিবাচক মনোভাব জীবনের প্রতিটি কঠিন কাজকে সহজ ও সুন্দর করে তোলে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: বই পড়া', text: 'বই মানুষের সবচেয়ে ভালো বন্ধু। একটি ভালো বই আমাদের মনকে অনেক বড় ও সুন্দর করে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: সকালের আলো', text: 'সকালে তাড়াতাড়ি ঘুম থেকে ওঠা শরীরের জন্য খুব ভালো। ভোরের বাতাস মনকে সতেজ রাখে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: মায়ের ভালোবাসা', text: 'মায়ের মতো আপন এই পৃথিবীতে কেউ নেই। মা আমাদের সব সময় ভালো পথে চলতে শেখান।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: বাবার দায়িত্ব', text: 'বাবা আমাদের পরিবারের শক্তি। তিনি সারাদিন কাজ করে আমাদের মুখে হাসি ফোটাতে চান।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: আমার গ্রাম', text: 'আমার গ্রামটি খুব সুন্দর ও শান্ত। গ্রামের চারপাশে সবুজ গাছ আর ফসলের মাঠ আছে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: নদীর ধারে', text: 'বিকালে নদীর ধারে বসে থাকতে ভালো লাগে। পানির ঢেউ আর ঠান্ডা বাতাস মন জুড়িয়ে দেয়।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: ফুলের বাগান', text: 'আমাদের বাড়ির সামনে একটি ছোট ফুলের বাগান আছে। সেখানে গোলাপ, বেলি ও জবা ফুল ফোটে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: বৃষ্টির দিন', text: 'আকাশ কালো করে মেঘ জমেছে। কিছুক্ষণ পরেই ঝুম বৃষ্টি নেমে আসবে আর চারপাশ ভিজে যাবে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: শীতের সকাল', text: 'শীতের সকালে ঘাসের ওপর শিশির জমে থাকে। মিষ্টি রোদে বসে পিঠা খেতে দারুণ লাগে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: গ্রীষ্মের দুপুর', text: 'গ্রীষ্মকালে খুব গরম পড়ে। এই সময় গাছের ছায়ায় বসে শরবত পান করলে আরাম পাওয়া যায়।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: শরতের আকাশ', text: 'শরৎকালে নীল আকাশে সাদা মেঘ ভেসে বেড়ায়। নদীর তীরে সাদা কাশফুল দেখতে খুব ভালো লাগে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: বসন্তের বাতাস', text: 'বসন্ত ঋতুতে গাছে গাছে নতুন পাতা গজায়। কোকিলের মিষ্টি ডাক শুনে মন আনন্দে ভরে ওঠে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: ভালো বন্ধু', text: 'একজন ভালো বন্ধু বিপদে পাশে থাকে। আমরা সবাই একে অন্যের সাথে মিলেমিশে থাকতে চাই।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: পরিষ্কার ঘর', text: 'নিজের ঘর ও পড়ার টেবিল সব সময় পরিষ্কার রাখা উচিত। পরিচ্ছন্ন পরিবেশে মন ভালো থাকে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: হাত ধোয়া', text: 'খাওয়ার আগে ও পরে সাবান দিয়ে ভালো করে হাত ধুতে হয়। এতে আমরা অসুখ থেকে দূরে থাকি।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: পানি পান', text: 'প্রতিদিন পর্যাপ্ত পরিমাণে বিশুদ্ধ পানি পান করা দরকার। পানি আমাদের শরীর সুস্থ রাখে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: ফলমূল খাওয়া', text: 'আম, জাম, কাঁঠাল ও কলা আমাদের দেশের মিষ্টি ফল। তাজা ফল খেলে শরীরে শক্তি পাওয়া যায়।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: খেলাধুলা', text: 'বিকালে মাঠে খেলাধুলা করা খুব ভালো। এতে শরীর ও মন দুটোই সুস্থ ও চাঙ্গা থাকে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: পাখির ডাক', text: 'ভোর হলেই জানালা দিয়ে পাখির ডাক শোনা যায়। দোয়েল ও শালিক পাখি দেখতে খুব মিষ্টি।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: মিষ্টি হাসি', text: 'একটি সুন্দর হাসি অনেক রাগ কমিয়ে দেয়। সবার সাথে হাসিমুখে কথা বলা খুব ভালো গুণ।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: সত্য কথা', text: 'সব সময় সত্য কথা বলা উচিত। যে সত্য কথা বলে তাকে সবাই বিশ্বাস করে ও ভালোবাসে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: বড়দের সম্মান', text: 'আমরা সব সময় বড়দের সম্মান করব এবং ছোটদের স্নেহ করব। এটি একটি সুন্দর সামাজিক নিয়ম।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: গাছ লাগানো', text: 'গাছ আমাদের অক্সিজেন ও ছায়া দেয়। তাই আমাদের সবার উচিত বাড়ির আশেপাশে গাছ লাগানো।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: রাতের আকাশ', text: 'রাতে আকাশে অসংখ্য তারা জ্বলজ্বল করে। পূর্ণিমার চাঁদের আলোয় চারপাশ খুব সুন্দর দেখায়।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: চা বানানো', text: 'বিকালে এক কাপ গরম চা খেতে বেশ ভালো লাগে। পরিবারের সবাই মিলে চা খেলে আনন্দ বাড়ে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: ছাতা ব্যবহার', text: 'রোদ ও বৃষ্টি থেকে বাঁচতে আমরা ছাতা ব্যবহার করি। বাইরে বের হলে ছাতা সাথে রাখা ভালো।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: নৌকা ভ্রমণ', text: 'নদীতে নৌকায় চড়ে ঘুরতে খুব মজা লাগে। দূরের গ্রাম আর সবুজ মাঠ দেখতে দারুণ লাগে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: বাংলা ভাষা', text: 'বাংলা আমাদের প্রাণের ভাষা ও মায়ের ভাষা। আমরা বাংলায় কথা বলতে ও লিখতে ভালোবাসি।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: ধৈর্য ধরা', text: 'যেকোনো কাজে সফল হতে হলে ধৈর্য ধরতে হয়। ধীরে ধীরে চেষ্টা করলে সব কাজই সহজ হয়ে যায়।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: সালাম ও আদাব', text: 'অন্যের সাথে দেখা হলে হাসিমুখে সালাম বা আদাব দেওয়া ভালো ভদ্রতা। এতে ভালোবাসা বাড়ে।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: প্রতিদিন পড়া', text: 'প্রতিদিন অল্প অল্প করে পড়লে পড়া জমে থাকে না। নিয়মিত পড়াশোনা করলে পরীক্ষায় ভালো করা যায়।' },
+        { len: 'easy', diff: 'সহজ', title: 'র‍্যান্ডম প্যারাগ্রাফ: সহজ জীবন', text: 'সাদাসিধে জীবনযাপন মানুষকে সুখী করে। অযথা লোভ না করে যা আছে তা নিয়ে খুশি থাকা ভালো।' },
+
+        // MEDIUM (35)
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: বাংলাদেশের প্রকৃতি', text: 'বাংলাদেশ একটি অপূর্ব সুন্দর দেশ। এর সবুজ মাঠ, আঁকাবাঁকা নদী এবং ছয় ঋতুর বৈচিত্র্য মানুষের মনকে প্রশান্তি দেয়। বর্ষাকালে আকাশ কালো মেঘে ঢেকে যায় এবং রিমঝিম বৃষ্টি নেমে আসে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: ডিজিটাল শিক্ষা', text: 'বর্তমান যুগে তথ্যপ্রযুক্তি আমাদের দৈনন্দিন জীবনকে অনেক সহজ করেছে। ইন্টারনেট ও কম্পিউটারের মাধ্যমে আমরা মুহূর্তের মধ্যে পৃথিবীর যেকোনো প্রান্তের তথ্য জানতে পারি এবং দক্ষতা বাড়াতে পারি।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: পরিবেশ রক্ষা', text: 'সুস্থভাবে বেঁচে থাকার জন্য আমাদের পরিবেশকে দূষণমুক্ত রাখা দরকার। বেশি করে গাছ লাগানো এবং প্লাস্টিকের ব্যবহার কমানো আমাদের সবার দায়িত্ব।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: নিয়মিত অনুশীলন', text: 'যেকোনো নতুন দক্ষতা অর্জনের মূল চাবিকাঠি হলো ধৈর্য ও নিয়মিত অনুশীলন। টাইপিংয়ে দ্রুত গতি অর্জনের আগে নির্ভুলতার ওপর বেশি গুরুত্ব দেওয়া উচিত।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: সুন্দরবন', text: 'সুন্দরবন পৃথিবীর সবচেয়ে বড় ম্যানগ্রোভ বন। এটি আমাদের দেশের দক্ষিণাঞ্চলে অবস্থিত। এখানে রয়েল বেঙ্গল টাইগার, হরিণ এবং নানারকম পাখি ও জলজ প্রাণী বসবাস করে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: কক্সবাজার সমুদ্র সৈকত', text: 'কক্সবাজার বিশ্বের দীর্ঘতম প্রাকৃতিক সমুদ্র সৈকত। প্রতিদিন হাজার হাজার পর্যটক এর বিশাল জলরাশি ও সূর্যাস্তের সৌন্দর্য উপভোগ করতে এখানে ছুটে আসেন।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: চট্টগ্রামের সৌন্দর্য', text: 'পাহাড়, নদী ও সমুদ্রের অপরূপ মেলবন্ধনে গড়ে উঠেছে বন্দরনগরী চট্টগ্রাম। দেশের অর্থনৈতিক উন্নয়নে চট্টগ্রাম সমুদ্রবন্দরের ভূমিকা অত্যন্ত গুরুত্বপূর্ণ।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: সিলেটের চা বাগান', text: 'সিলেটের পাহাড়ি এলাকায় সবুজ চা বাগানের দৃশ্য সত্যিই মনমুগ্ধকর। এখানকার সাদাপাথর, জাফলং ও রাতারগুল জলাবন ভ্রমণপিপাসুদের কাছে অত্যন্ত জনপ্রিয়।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: পদ্মা সেতু', text: 'পদ্মা সেতু বাংলাদেশের মানুষের গর্ব ও সক্ষমতার প্রতীক। এই সেতু চালুর ফলে দক্ষিণবঙ্গের সাথে রাজধানীর যোগাযোগ ব্যবস্থা অনেক দ্রুত ও সহজ হয়েছে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: মেট্রোরেল', text: 'ঢাকা শহরের যানজট কমাতে মেট্রোরেল এক যুগান্তকারী ভূমিকা পালন করছে। এটি সময় সাশ্রয়ের পাশাপাশি নিরাপদ ও আরামদায়ক ভ্রমণের নিশ্চয়তা দেয়।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: মোবাইল ব্যাংকিং', text: 'মোবাইল ব্যাংকিং সেবার মাধ্যমে মানুষ এখন ঘরে বসেই টাকা পাঠানো, বিল পরিশোধ ও কেনাকাটা করতে পারছেন। এটি আর্থিক লেনদেনকে অনেক সহজ ও নিরাপদ করেছে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: কৃষি ও কৃষক', text: 'বাংলাদেশ একটি কৃষিপ্রধান দেশ। আমাদের কৃষকেরা রোদ-বৃষ্টি উপেক্ষা করে মাথার ঘাম পায়ে ফেলে সোনার ফসল উৎপাদন করেন এবং আমাদের খাদ্যের জোগান দেন।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: পোশাক শিল্প', text: 'তৈরি পোশাক শিল্প বাংলাদেশের বৈদেশিক মুদ্রা অর্জনের প্রধান খাত। এই শিল্পে লাখ লাখ নারী ও পুরুষ কর্মরত আছেন, যা দেশের অর্থনীতিকে শক্তিশালী করছে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: সুষম খাদ্য', text: 'সুস্থ ও কর্মক্ষম থাকতে হলে প্রতিদিন সুষম খাদ্য গ্রহণ করা জরুরি। ভাত, ডাল, মাছ, সবজি ও ফলমূলের সমন্বয় শরীরের প্রয়োজনীয় পুষ্টি পূরণ করে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: ব্যায়ামের গুরুত্ব', text: 'প্রতিদিন সকালে কমপক্ষে ত্রিশ মিনিট হাঁটা বা হালকা ব্যায়াম করলে হৃদরোগ ও ডায়াবেটিসের ঝুঁকি কমে। শারীরিক সুস্থতা মানসিক প্রশান্তির ভিত্তি।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: সময় ব্যবস্থাপনা', text: 'সফল মানুষেরা প্রতিটি কাজ পরিকল্পনামাফিক সময়ে সম্পন্ন করেন। অপ্রয়োজনীয় কাজ বাদ দিয়ে গুরুত্বপূর্ণ কাজে মনোযোগ দেওয়াই সঠিক সময় ব্যবস্থাপনা।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: লক্ষ্য নির্ধারণ', text: 'জীবনে বড় কিছু অর্জন করতে হলে প্রথমে একটি সুস্পষ্ট লক্ষ্য নির্ধারণ করতে হয়। ছোট ছোট পদক্ষেপের মাধ্যমে আমরা ধীরে ধীরে সেই লক্ষ্যে পৌঁছাতে পারি।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: সঞ্চয়ের অভ্যাস', text: 'আয়ের একটি নির্দিষ্ট অংশ ভবিষ্যতের জন্য সঞ্চয় করা বুদ্ধিমানের কাজ। বিপদের দিনে বা জরুরি প্রয়োজনে এই সঞ্চিত অর্থ আমাদের বড় সহায় হয়ে দাঁড়ায়।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: সড়ক নিরাপত্তা', text: 'রাস্তা পারাপারের সময় সবসময় জেব্রা ক্রসিং বা ফুটওভার ব্রিজ ব্যবহার করা উচিত। ট্রাফিক আইন মেনে চললে অনেক অনাকাঙ্ক্ষিত দুর্ঘটনা এড়ানো সম্ভব।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: পাঠাগারের প্রয়োজনীয়তা', text: 'পাঠাগার হলো জ্ঞানের ভান্ডার। একটি সমৃদ্ধ পাঠাগার মানুষের চিন্তার জগতকে প্রসারিত করে এবং সমাজে পাঠাভ্যাস গড়ে তুলতে সাহায্য করে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: বিজ্ঞান ও জীবন', text: 'বিজ্ঞানের কল্যাণে আমরা বিদ্যুৎ, ইন্টারনেট ও আধুনিক চিকিৎসা সেবা পাচ্ছি। তবে প্রযুক্তির অপব্যবহার রোধ করে এর ইতিবাচক দিকগুলো কাজে লাগানো উচিত।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: মানবসেবা', text: 'অসহায় ও দরিদ্র মানুষের পাশে দাঁড়ানো আমাদের নৈতিক দায়িত্ব। ছোট একটি সাহায্যও কারও জীবনে বড় পরিবর্তন এবং আনন্দের কারণ হতে পারে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: একুশে ফেব্রুয়ারি', text: 'একুশে ফেব্রুয়ারি আমাদের গৌরবোজ্জ্বল আন্তর্জাতিক মাতৃভাষা দিবস। ১৯৫২ সালে ভাষার জন্য শহিদদের আত্মত্যাগ বাঙালি জাতি চিরদিন শ্রদ্ধার সাথে স্মরণ করবে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: পহেলা বৈশাখ', text: 'পহেলা বৈশাখ বাঙালির প্রাণের উৎসব। নতুন বছরকে বরণ করতে মানুষ নতুন পোশাক পরে মঙ্গল শোভাযাত্রা, বৈশাখী মেলা ও সাংস্কৃতিক অনুষ্ঠানে অংশ নেয়।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: কারিগরি শিক্ষা', text: 'বেকারত্ব দূর করতে কারিগরি ও বৃত্তিমূলক শিক্ষার গুরুত্ব অপরিসীম। হাতে-কলমে দক্ষতা অর্জন করলে দেশে ও বিদেশে সহজেই কর্মসংস্থান সৃষ্টি হয়।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: নবায়নযোগ্য শক্তি', text: 'পরিবেশের ক্ষতি কমাতে সৌরশক্তি ও বায়ুশক্তির ব্যবহার বাড়ানো প্রয়োজন। নবায়নযোগ্য জ্বালানি আমাদের ভবিষ্যৎ প্রজন্মের জন্য একটি নিরাপদ পৃথিবী উপহার দেবে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: অনলাইন ফ্রিল্যান্সিং', text: 'বর্তমান তরুণ প্রজন্ম ঘরে বসেই বিদেশি প্রতিষ্ঠানে কাজ করে বৈদেশিক মুদ্রা আয় করছে। গ্রাফিক ডিজাইন, ওয়েব ডেভেলপমেন্ট ও ডাটা এন্ট্রির চাহিদা দিন দিন বাড়ছে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: সাইবার সচেতনতা', text: 'অনলাইনে নিরাপদ থাকতে শক্তিশালী পাসওয়ার্ড ব্যবহার করা এবং অপরিচিত লিংকে ক্লিক করা থেকে বিরত থাকা জরুরি। কারও সাথে ওটিপি শেয়ার করা উচিত নয়।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: রক্তদান', text: 'স্বেচ্ছায় রক্তদান একটি মহৎ কাজ। এক ব্যাগ রক্ত একজন মুমূর্ষু রোগীর জীবন বাঁচাতে পারে। সুস্থ প্রাপ্তবয়স্ক ব্যক্তি নিয়মিত রক্ত দিতে পারেন।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: দলগত কাজ', text: 'একটি বড় কাজ একা করার চেয়ে দলগতভাবে করলে দ্রুত ও সুন্দরভাবে সম্পন্ন হয়। পারস্পরিক সহযোগিতা ও শ্রদ্ধাবোধ যেকোনো দলকে সফল করে তোলে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: বাংলা বানান চর্চা', text: 'দাপ্তরিক ও পেশাগত কাজে সঠিক বাংলা বানান জানা খুবই গুরুত্বপূর্ণ। নিয়মিত পত্রিকা ও ভালো বই পড়লে বানান ভুলের প্রবণতা অনেক কমে যায়।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: জলবায়ু পরিবর্তন', text: 'বৈশ্বিক উষ্ণায়নের কারণে পৃথিবীর জলবায়ু দ্রুত পরিবর্তিত হচ্ছে। অসময়ে বন্যা, ঘূর্ণিঝড় ও খরা মোকাবিলায় আমাদের সবার সচেতন হওয়া প্রয়োজন।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: গ্রামীণ ব্যাংকিং', text: 'দেশের প্রান্তিক জনগোষ্ঠীকে অর্থনৈতিকভাবে স্বাবলম্বী করতে ক্ষুদ্রঋণ ও এজেন্ট ব্যাংকিং গুরুত্বপূর্ণ অবদান রাখছে। এতে গ্রামীণ অর্থনীতি আরও সচল হয়েছে।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: ভ্রমণের উপকারিতা', text: 'নতুন জায়গা ভ্রমণ করলে আমাদের দৃষ্টিভঙ্গি প্রসারিত হয়। বিভিন্ন মানুষের সংস্কৃতি ও জীবনযাত্রা সম্পর্কে সরাসরি জানার সুযোগ তৈরি হয়।' },
+        { len: 'medium', diff: 'মাঝারি', title: 'র‍্যান্ডম প্যারাগ্রাফ: আত্মকর্মসংস্থান', text: 'শুধু চাকরির পেছনে না ছুটে নিজের মেধা ও দক্ষতা কাজে লাগিয়ে ছোট ব্যবসা শুরু করা যায়। এতে নিজের পাশাপাশি অন্যেরও কর্মসংস্থান হয়।' },
+
+        // HARD (30)
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: কর্মদক্ষতা ও সাফল্য', text: 'আধুনিক কর্মক্ষেত্রে বাংলা ও ইংরেজি উভয় ভাষায় দ্রুত ও নির্ভুলভাবে টাইপ করার দক্ষতা অত্যন্ত গুরুত্বপূর্ণ। সরকারি ও বেসরকারি দপ্তরের প্রায় প্রতিটি কার্যক্রমেই কম্পিউটার অপরিহার্য। তাই বিজয় ক্লাসিক লেআউট ভালোভাবে আয়ত্ত করতে পারলে প্রতিযোগিতামূলক পরীক্ষায় অগ্রগামী থাকা সম্ভব।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: বিজ্ঞান ও প্রযুক্তির উৎকর্ষ', text: 'বিজ্ঞানের বিস্ময়কর উৎকর্ষ ও কৃত্রিম বুদ্ধিমত্তার প্রসার মানবসভ্যতাকে এক অভূতপূর্ব উচ্চতায় উন্নীত করেছে। সূক্ষ্ম গাণিতিক বিশ্লেষণ, মহাকাশ গবেষণা এবং চিকিৎসাবিজ্ঞানের অভাবনীয় সাফল্য আমাদের জীবনযাত্রাকে স্বচ্ছন্দ ও গতিশীল করে তুলেছে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: রাষ্ট্র ও সুশাসন', text: 'একটি কল্যাণমূলক রাষ্ট্রে সুশাসন, স্বচ্ছতা ও জবাবদিহিতা নিশ্চিত করা অত্যন্ত জরুরি। প্রশাসনিক দক্ষতা বৃদ্ধি, দুর্নীতিমুক্ত পরিবেশ সৃষ্টি এবং আইনের শাসন প্রতিষ্ঠার মাধ্যমেই প্রকৃত অর্থনৈতিক মুক্তি ও সামাজিক ন্যায়বিচার অর্জন সম্ভব।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: মুক্তিযুদ্ধের চেতনা', text: 'ঊনিশশো একাত্তর সালের মহান মুক্তিযুদ্ধ বাঙালি জাতির ইতিহাসে সবচেয়ে গৌরবোজ্জ্বল অধ্যায়। অসংখ্য বীর মুক্তিযোদ্ধার আত্মত্যাগ, তীক্ষ্ণ দেশপ্রেম ও অদম্য সংগ্রামের বিনিময়ে আমরা একটি স্বাধীন ও সার্বভৌম রাষ্ট্র অর্জন করেছি।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: সাহিত্য ও দর্শন', text: 'বিশ্বসাহিত্য ও প্রাচ্যদর্শনের গভীরতা মানুষের অন্তর্নিহিত প্রজ্ঞাকে জাগ্রত করে। রবীন্দ্রনাথ ঠাকুর, কাজী নজরুল ইসলাম এবং শরৎচন্দ্র চট্টোপাধ্যায়ের অনবদ্য রচনাবলি বাঙালির মনন, সংস্কৃতি ও আত্মপরিচয়কে চিরন্তন সমৃদ্ধি দান করেছে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: অর্থনৈতিক স্থিতিশীলতা', text: 'বৈশ্বিক মুদ্রাস্ফীতি, বৈদেশিক মুদ্রার রিজার্ভ সংকট এবং সরবরাহ শৃঙ্খলের অস্থিরতা মোকাবিলায় বিচক্ষণ আর্থিক নীতি গ্রহণ অপরিহার্য। রপ্তানি বহুমুখীকরণ ও ক্ষুদ্রশিল্পের প্রসার দেশের সামষ্টিক অর্থনীতিকে শক্তিশালী ভিত্তি প্রদান করে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: পরিবেশ ও জীববৈচিত্র্য', text: 'অনিয়ন্ত্রিত শিল্পায়ন, বৃক্ষনিধন এবং জলাভূমি ভরাটের ফলে পৃথিবীর জীববৈচিত্র্য আজ চরম হুমকির সম্মুখীন। বাস্তুতন্ত্রের ভারসাম্য রক্ষা করতে হলে আন্তর্জাতিক চুক্তির বাস্তবায়ন এবং পরিবেশবান্ধব প্রযুক্তির ব্যাপক প্রসার ঘটানো আবশ্যক।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: সাইবার নিরাপত্তা ও তথ্যসুরক্ষা', text: 'তথ্যপ্রযুক্তির অপ্রতিরোধ্য বিস্তারের সাথে সাথে সাইবার অপরাধ ও তথ্যচুরির ঝুঁকি বহুগুণে বৃদ্ধি পেয়েছে। ব্যাংকিং ব্যবস্থা, রাষ্ট্রীয় নথিপত্র এবং ব্যক্তিগত গোপনীয়তা রক্ষার্থে শক্তিশালী এনক্রিপশন ও দক্ষ সাইবার বিশেষজ্ঞ তৈরি করা সময়ের দাবি।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: শিক্ষার গুণগত মানোন্নয়ন', text: 'শুধু সনদনির্ভর শিক্ষা নয়, বরং সৃজনশীল চিন্তাশক্তি, গবেষণাধর্মী মনোভাব ও নৈতিক মূল্যবোধের সমন্বয়েই প্রকৃত শিক্ষার সার্থকতা নিহিত। উচ্চশিক্ষা প্রতিষ্ঠানসমূহে আধুনিক বিজ্ঞানাগার ও দক্ষ অধ্যাপকের উপস্থিতি জাতির অগ্রগতির পূর্বশর্ত।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: স্বাতন্ত্র্য ও আত্মমর্যাদা', text: 'প্রতিটি মানুষের চিন্তাভাবনা, সৃজনশীলতা এবং কর্মপদ্ধতিতে নিজস্ব স্বাতন্ত্র্য বিদ্যমান। অন্যের অন্ধ অনুকরণ পরিহার করে নিজের বিবেক, বুদ্ধিমত্তা ও আত্মমর্যাদাবোধের ওপর আস্থা রাখলেই জীবনে প্রকৃত সফলতা ও প্রশান্তি লাভ করা যায়।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: নগর পরিকল্পনা ও যানজট', text: 'অপরিকল্পিত নগরায়ণ ও জনসংখ্যার অত্যধিক চাপ রাজধানীসহ বৃহৎ শহরগুলোতে তীব্র যানজট ও জলাবদ্ধতা সৃষ্টি করছে। দীর্ঘমেয়াদি মহাপরিকল্পনা, গণপরিবহনের আধুনিকায়ন এবং বিকেন্দ্রীকরণের মাধ্যমেই বাসযোগ্য নগরী গড়ে তোলা সম্ভব।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: শিল্পবিপ্লব ও কর্মসংস্থান', text: 'চতুর্থ শিল্পবিপ্লবের প্রভাবে বিশ্বব্যাপী শ্রমবাজারে এক আমূল পরিবর্তন সাধিত হচ্ছে। রোবটিক্স, অটোমেশন ও বিগ ডাটা বিশ্লেষণের যুগে টিকে থাকতে হলে তরুণ সমাজকে নিরবচ্ছিন্নভাবে নতুন দক্ষতা ও প্রযুক্তিগত জ্ঞান অর্জন করতে হবে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: আইন ও ন্যায়বিচার', text: 'সমাজে শান্তিশৃঙ্খলা ও স্থিতিশীলতা বজায় রাখার জন্য নিরপেক্ষ বিচারব্যবস্থার কোনো বিকল্প নেই। ধনী-দরিদ্র নির্বিশেষে সকলের জন্য সমান আইনি সুরক্ষা এবং দ্রুত বিচার নিষ্পত্তি একটি সভ্য ও গণতান্ত্রিক রাষ্ট্রের অন্যতম প্রধান বৈশিষ্ট্য।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: কৃষিপ্রযুক্তির আধুনিকায়ন', text: 'খাদ্যনিরাপত্তা নিশ্চিতকরণে উচ্চফলনশীল বীজ উদ্ভাবন, যান্ত্রিকীকরণ এবং বৈজ্ঞানিক সার ব্যবস্থাপনা গুরুত্বপূর্ণ ভূমিকা রাখছে। কৃষিবিজ্ঞানীদের নিরলস গবেষণার ফলে প্রতিকূল জলবায়ুতেও ফসলের উৎপাদন উল্লেখযোগ্য হারে বৃদ্ধি পেয়েছে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: মানসিক স্বাস্থ্য ও প্রশান্তি', text: 'আধুনিক প্রতিযোগিতামূলক জীবনযাত্রায় অতিরিক্ত কর্মচাপ ও দুশ্চিন্তা মানুষের মানসিক স্বাস্থ্যের ওপর গভীর প্রভাব ফেলছে। নিয়মিত ধ্যান, পর্যাপ্ত বিশ্রাম, পারিবারিক সান্নিধ্য এবং ইতিবাচক দৃষ্টিভঙ্গি মানসিক ভারসাম্য বজায় রাখতে সহায়তা করে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: দাপ্তরিক চিঠিপত্রের শৈলী', text: 'সরকারি ও স্বায়ত্তশাসিত প্রতিষ্ঠানে দাপ্তরিক প্রজ্ঞাপন, পরিপত্র ও কার্যবিবরণী রচনার ক্ষেত্রে সুনির্দিষ্ট নিয়মাবলি অনুসরণ করা হয়। ভাষার সংক্ষিপ্ততা, স্পষ্টতা এবং নির্ভুল যুক্তবর্ণের প্রয়োগ একটি দাপ্তরিক নথির গ্রহণযোগ্যতা বহুগুণে বৃদ্ধি করে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: ঐতিহাসিক নিদর্শন সংরক্ষণ', text: 'পাহাড়পুর বৌদ্ধবিহার, মহাস্থানগড় এবং ষাটগম্বুজ মসজিদ বাংলাদেশের প্রাচীন ঐতিহ্য ও স্থাপত্যশৈলীর অনন্য নিদর্শন। এই সমস্ত প্রত্নতাত্ত্বিক সম্পদ যথাযথভাবে সংরক্ষণ করা গেলে পর্যটন শিল্পের প্রসার ও ইতিহাস চর্চা আরও সমৃদ্ধ হবে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: ব্যাংকিং খাতে স্বচ্ছতা', text: 'আর্থিক প্রতিষ্ঠানের প্রতি গ্রাহকদের আস্থা অটুট রাখতে সুশাসন, ঝুঁকি ব্যবস্থাপনা এবং খেলাপি ঋণ নিয়ন্ত্রণ করা অত্যন্ত জরুরি। কেন্দ্রীয় ব্যাংকের কঠোর তদারকি ও ডিজিটাল অডিট ব্যবস্থা ব্যাংকিং খাতকে আরও শক্তিশালী করে তুলবে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: যুক্তিবাদ ও কুসংস্কারমুক্ত সমাজ', text: 'বিজ্ঞানমনস্ক ও যুক্তিবাদী সমাজ গঠনের জন্য অন্ধবিশ্বাস ও কুসংস্কার পরিহার করা অপরিহার্য। সত্যনিষ্ঠ অনুসন্ধান, মুক্তবুদ্ধির চর্চা এবং পারস্পরিক সহিষ্ণুতা একটি প্রগতিশীল ও জ্ঞানভিত্তিক জাতি গঠনের মূল ভিত্তি হিসেবে কাজ করে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: মহাকাশ গবেষণা ও কল্পনা', text: 'অসীম মহাবিশ্বের রহস্য উন্মোচনে বিজ্ঞানীরা নিরন্তর গবেষণা চালিয়ে যাচ্ছেন। কৃত্রিম উপগ্রহ, শক্তিশালী দূরবীক্ষণ যন্ত্র এবং মঙ্গলযান প্রেরণের মাধ্যমে মানুষ আজ পৃথিবীর গণ্ডি পেরিয়ে দূরবর্তী নক্ষত্রপুঞ্জ সম্পর্কে জ্ঞান আহরণ করছে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: নারীর ক্ষমতায়ন ও অগ্রগতি', text: 'দেশের সামগ্রিক আর্থসামাজিক উন্নয়নে নারীর সক্রিয় অংশগ্রহণ ও ক্ষমতায়ন অপরিহার্য। শিক্ষা, প্রশাসন, চিকিৎসাবিজ্ঞান ও উদ্যোক্তা উন্নয়নে বাংলাদেশের নারীদের সাফল্য আজ আন্তর্জাতিক পরিমণ্ডলে ব্যাপকভাবে প্রশংসিত হচ্ছে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: সংবাদপত্র ও বস্তুনিষ্ঠতা', text: 'গণতান্ত্রিক সমাজে সংবাদপত্রকে রাষ্ট্রের চতুর্থ স্তম্ভ হিসেবে অভিহিত করা হয়। গুজব ও অপপ্রচার রোধ করে সত্যনিষ্ঠ, নিরপেক্ষ ও অনুসন্ধানী সাংবাদিকতা জনমত গঠন এবং রাষ্ট্রের জবাবদিহিতা নিশ্চিত করতে অনন্য ভূমিকা রাখে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: প্রাকৃতিক দুর্যোগ ব্যবস্থাপনা', text: 'ভৌগোলিক অবস্থানের কারণে বাংলাদেশ ঘূর্ণিঝড়, জলোচ্ছ্বাস ও বন্যার মতো প্রাকৃতিক দুর্যোগের ঝুঁকিতে থাকে। আধুনিক পূর্বাভাস ব্যবস্থা, আশ্রয়কেন্দ্র নির্মাণ এবং স্বেচ্ছাসেবকদের তৎপরতার ফলে জানমালের ক্ষয়ক্ষতি অনেকাংশে হ্রাস পেয়েছে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: নেতৃত্বের গুণাবলি', text: 'একজন প্রকৃত নেতৃত্বদাতা দূরদৃষ্টিসম্পন্ন, সহানুভূতিশীল এবং সংকটকালে ধৈর্যশীল হন। সহকর্মীদের মতামতকে গুরুত্ব দেওয়া, সঠিক সিদ্ধান্ত গ্রহণ এবং নৈতিক দৃঢ়তা বজায় রাখাই একটি প্রতিষ্ঠানকে সাফল্যের শীর্ষে পৌঁছে দেয়।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: জনস্বাস্থ্য ও সচেতনতা', text: 'সংক্রামক ও অসংক্রামক রোগ প্রতিরোধে জনসচেতনতা, টিকাদান কর্মসূচি এবং প্রাথমিক স্বাস্থ্যসেবার বিস্তার অত্যন্ত গুরুত্বপূর্ণ। চিকিৎসক ও স্বাস্থ্যকর্মীদের সমন্বিত প্রচেষ্টা দেশের গড় আয়ু বৃদ্ধি ও শিশুমৃত্যু হার কমাতে সফল হয়েছে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: ভাষা ও সংস্কৃতির মর্যাদা', text: 'একটি জাতির আত্মপরিচয় তার মাতৃভাষা, লোকসাহিত্য এবং ঐতিহ্যবাহী সংস্কৃতির মধ্যে নিহিত থাকে। বিশ্বায়নের যুগে নিজস্ব স্বাতন্ত্র্য বজায় রেখে বিশ্বের অন্যান্য উন্নত সংস্কৃতির সাথে ইতিবাচক মেলবন্ধন গড়ে তোলা প্রয়োজন।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: সময়নিষ্ঠা ও পেশাদারিত্ব', text: 'যেকোনো প্রতিযোগিতামূলক পরীক্ষায় এবং পেশাগত জীবনে সময়নিষ্ঠা, একাগ্রতা ও নির্ভুলতা সাফল্যের অন্যতম নিয়ামক। প্রতিদিন সুনির্দিষ্ট লক্ষ্য নিয়ে নিরবচ্ছিন্ন অনুশীলন করলে কঠিনতম প্রতিবন্ধকতাও সহজে অতিক্রম করা সম্ভব।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: সৃজনশীলতা ও উদ্ভাবন', text: 'নতুন সমস্যা সমাধানের জন্য প্রথাগত চিন্তার বাইরে গিয়ে সৃজনশীল ও উদ্ভাবনী পদ্ধতি অনুসন্ধান করা জরুরি। ব্যর্থতা থেকে শিক্ষা গ্রহণ করে পুনরায় উদ্যমের সাথে প্রচেষ্টা চালালে অভাবনীয় উদ্ভাবনের পথ উন্মোচিত হয়।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: বৈশ্বিক শান্তি ও সম্প্রীতি', text: 'যুদ্ধবিগ্রহ, হিংসা ও বিদ্বেষ পরিহার করে আন্তর্জাতিক সংহতি, পারস্পরিক শ্রদ্ধা এবং কূটনৈতিক সংলাপের মাধ্যমেই বিশ্বশান্তি প্রতিষ্ঠা সম্ভব। মানবকল্যাণ ও সহমর্মিতার আদর্শই পারে পৃথিবীকে সবার জন্য নিরাপদ আবাসস্থল করতে।' },
+        { len: 'hard', diff: 'কঠিন', title: 'র‍্যান্ডম প্যারাগ্রাফ: নিরবচ্ছিন্ন আত্মোন্নয়ন', text: 'জ্ঞানের কোনো সীমা নেই; তাই জীবনের প্রতিটি পর্যায়ে নিজেকে সমৃদ্ধ করার প্রচেষ্টা অব্যাহত রাখা উচিত। সমালোচনাকে ইতিবাচকভাবে গ্রহণ করা, ভুল সংশোধন করা এবং বিনয়ী আচরণ মানুষকে প্রকৃত শ্রেষ্ঠত্বের আসনে অধিষ্ঠিত করে।' }
+      ];
+
+      const BANK_JOB_PASSAGES = [
+        { title: 'ব্যাংক ও অফিসিয়াল টেস্ট: ডিজিটাল ব্যাংকিং ও অর্থনীতি', text: 'বর্তমান বিশ্বে ডিজিটাল ব্যাংকিং ও ক্যাশলেস লেনদেনের প্রসার দেশের অর্থনীতিকে নতুন উচ্চতায় নিয়ে যাচ্ছে। বাংলাদেশ ব্যাংকের নির্দেশনা অনুযায়ী প্রতিটি তফসিলি ব্যাংক গ্রাহকদের দ্রুত, নিরাপদ ও স্বচ্ছ সেবা প্রদানে প্রতিশ্রুতিবদ্ধ। অনলাইন ফান্ড ট্রান্সফার, মোবাইল ফাইন্যান্সিয়াল সার্ভিস এবং কিউআর কোড পেমেন্ট ব্যবস্থার মাধ্যমে সাধারণ মানুষ ঘরে বসেই তাদের দৈনন্দিন আর্থিক কার্যক্রম সম্পন্ন করতে পারছেন। তবে সাইবার নিরাপত্তা নিশ্চিত করা এবং গ্রাহকদের সচেতনতা বৃদ্ধি করা এখন সময়ের অন্যতম বড় দাবি। সরকারি ও বেসরকারি দপ্তরে দক্ষ মানবসম্পদ গড়ে তুলতে তথ্যপ্রযুক্তি ও নির্ভুল বাংলা টাইপিংয়ের দক্ষতা অপরিহার্য হয়ে উঠেছে।' },
+        { title: 'সরকারি চাকরি টেস্ট: প্রশাসনিক দক্ষতা ও নাগরিক সেবা', text: 'জনগণের দোরগোড়ায় দ্রুত ও হয়রানিমুক্ত নাগরিক সেবা পৌঁছে দেওয়াই একটি আধুনিক জনপ্রশাসনের মূল লক্ষ্য। ডিজিটাল নথি ব্যবস্থাপনা ও ই-গভর্ন্যান্স চালুর ফলে সরকারি দপ্তরের কাজের গতি ও জবাবদিহিতা বহুগুণে বৃদ্ধি পেয়েছে। একজন দক্ষ কর্মকর্তাকে নির্ভুলভাবে দাপ্তরিক চিঠিপত্র, প্রজ্ঞাপন ও প্রতিবেদন প্রস্তুত করতে হয়। তাই নিয়মিত অনুশীলন, সঠিক বানানজ্ঞান এবং সময়ানুবর্তিতা কর্মক্ষেত্রে সাফল্যের প্রধান চাবিকাঠি। দেশপ্রেম, সততা ও নিষ্ঠার সাথে দায়িত্ব পালন করলে একটি সমৃদ্ধ ও উন্নত সমাজ গঠন করা সম্ভব।' }
+      ];
+
+      const FORMAL_TEMPLATES = [
+        { title: 'চাকরির আবেদনপত্র', text: 'বরাবর, ব্যবস্থাপনা পরিচালক, সোনালী ব্যাংক পিএলসি, প্রধান কার্যালয়, ঢাকা। বিষয়: সহকারী অফিসার পদে চাকরির জন্য আবেদন। মহোদয়, যথাবিহিত সম্মানপূর্বক বিনীত নিবেদন এই যে, সম্প্রতি প্রকাশিত বিজ্ঞপ্তির মাধ্যমে জানতে পারলাম আপনার প্রতিষ্ঠানে সহকারী অফিসার পদে কিছু সংখ্যক দক্ষ জনবল নিয়োগ করা হবে। আমি একজন আগ্রহী প্রার্থী হিসেবে আমার শিক্ষাগত যোগ্যতা ও অভিজ্ঞতার আলোকে উক্ত পদের জন্য আবেদন করছি। বিনীত নিবেদক, আপনার একান্ত অনুগত।' },
+        { title: 'ছুটির আবেদনপত্র', text: 'বরাবর, প্রধান শিক্ষক, আদর্শ উচ্চ বিদ্যালয়, চট্টগ্রাম। বিষয়: তিন দিনের অগ্রিম ছুটির জন্য আবেদন। মহোদয়, সবিনয় নিবেদন এই যে, পারিবারিক জরুরি কাজের জন্য আগামীকাল থেকে আগামী তিন দিন আমি বিদ্যালয়ে উপস্থিত থাকতে পারব না। অতএব, বিনীত প্রার্থনা এই যে আমাকে উক্ত তিন দিনের ছুটি মঞ্জুর করে বাধিত করবেন। বিনীত নিবেদক, আপনার একান্ত অনুগত ছাত্র।' },
+        { title: 'ব্যাংক অ্যাকাউন্ট/সার্ভিস চিঠি', text: 'বরাবর, শাখা ব্যবস্থাপক, জনতা ব্যাংক পিএলসি, আগ্রাবাদ শাখা, চট্টগ্রাম। বিষয়: নতুন চেকবই ইস্যু করার জন্য আবেদন। মহোদয়, আমি আপনার ব্যাংকের একজন নিয়মিত সঞ্চয়ী হিসাবধারী। আমার বর্তমান চেকবইয়ের পাতা শেষ হয়ে যাওয়ায় জরুরি লেনদেনের স্বার্থে একটি নতুন চেকবই প্রয়োজন। অনুগ্রহপূর্বক আমার হিসাব নম্বরের বিপরীতে একটি নতুন চেকবই প্রদানের ব্যবস্থা গ্রহণ করলে কৃতজ্ঞ থাকব।' }
+      ];
+
+      const HARD_JUKTA_SETS = [
+        { title: 'কঠিন যুক্তবর্ণ — সেট ১ (ক্ষ, জ্ঞ, হ্ম, ক্ষ্ম)', text: 'লক্ষ্য পরীক্ষা বিজ্ঞান অজ্ঞান ব্রাহ্মণ সূক্ষ্ম তীক্ষ্ণ লক্ষ্মী যক্ষ্মা প্রজ্ঞা সংক্ষিপ্ত ক্ষমা স্বাক্ষর' },
+        { title: 'কঠিন যুক্তবর্ণ — সেট ২ (ন্ত্র, স্ট্র, ষ্ণ, ত্ত্ব)', text: 'স্বতন্ত্র যন্ত্রণা রাষ্ট্র ট্রাক উষ্ণ কৃষ্ণ তত্ত্ব গুরুত্ব সত্ত্বেও অস্তিত্ব নিয়ন্ত্রণ ষড়যন্ত্র' },
+        { title: 'কঠিন যুক্তবর্ণ — সেট ৩ (ঙ্ক, ঙ্গ, শ্চ, ষ্প, ন্ধ)', text: 'আকাঙ্ক্ষা শঙ্কা মঙ্গল জঙ্গল নিশ্চয় পশ্চিম পুষ্প নিষ্পাপ বন্ধুত্ব গন্ধ অন্ধকার স্পন্দন' },
+        { title: 'কঠিন যুক্তবর্ণ — বাক্য অনুশীলন', text: 'বিজ্ঞানের উৎকর্ষ আমাদের জীবনযাত্রাকে দ্রুত ও স্বচ্ছন্দ করেছে। স্পষ্ট উচ্চারণ এবং নির্ভুল বানান চর্চা করলে বাংলা ভাষার সৌন্দর্য বৃদ্ধি পায়।' }
+      ];
+
+      const ROW_PRACTICE_DEFS = {
+        home_u: { title: 'হোম রো — সাধারণ (Unshifted)', keysLabel: 'a s d f g h j k l ;', tokens: ['ৃ','ু','ি','া','্','ব','ক','ত','দ','বক','কত','দক','বাক','কাব','তাল','দিল','কুল','বুক'] },
+        home_s: { title: 'হোম রো — Shift', keysLabel: 'A S D F G H J K L :', tokens: ['র্','ূ','ী','অ','।','ভ','খ','থ','ধ','ভখ','থধ','অভ','খথ','ধভ','ভী','খূ'] },
+        upper_u: { title: 'আপার রো — সাধারণ (Unshifted)', keysLabel: 'q w e r t y u i o p [', tokens: ['ঙ','য','ড','প','ট','চ','জ','হ','গ','ড়','পট','চট','জগ','হড়','যপ','ডগ','পচ','গজ'] },
+        upper_s: { title: 'আপার রো — Shift', keysLabel: 'Q W E R T Y U I O P {', tokens: ['ং','য়','ঢ','ফ','ঠ','ছ','ঝ','ঞ','ঘ','ঢ়','ফঠ','ছঝ','ঘঢ়','ঢফ','য়ং','ঠছ'] },
+        lower_u: { title: 'লোয়ার রো — সাধারণ (Unshifted)', keysLabel: 'z x c v b n m , . /', tokens: ['্র','ও','ে','র','ন','স','ম',',','.','/','রম','মন','সম','নর','সর','ওম','মর','সন'] },
+        lower_s: { title: 'লোয়ার রো — Shift', keysLabel: 'Z X C V B N M < > ?', tokens: ['্য','ৗ','ৈ','ল','ণ','ষ','শ','<','>','?','লণ','ষশ','শ্য','ণষ','লশ','ণম'] },
+        mixed: { title: 'সব রো মিক্স (Home + Upper + Lower)', keysLabel: 'সব রো (Unshifted + Shift)', tokens: ['বক','কত','মন','পট','জগ','রন','সম','ভখ','ফঠ','লণ','অভ','চট','দিল','বুক','কাজ','দেশ','ফুল','জল','মনোভাব','কী?'] }
+      };
+
+      const SINGLE_MODES = {
+        homerow: { title: 'মৌলিক বর্ণ ও হোম রো', text: 'বক কত দক বাক কাব তাল দিল কুল বুক দত কদ বত' },
+        kars: { title: 'কার-চিহ্ন অনুশীলন', text: 'ক কা কি কী কু কূ কৃ কে কৈ কো কৌ ব বা বি বী বু ভূ বে বৈ বো বৌ' },
+        words: { title: 'সাধারণ শব্দ অনুশীলন', text: 'বাংলা দেশ আমার সোনার মনোভাব শিক্ষা জীবন সময় কাজ বই কলম আকাশ নদী ফুল মানুষ' }
+      };
+
+      // 3. APP STATE & DOM REFERENCES
+      const STATS_KEY = 'bijoy_bangla_pro_stats_v2';
+      const HEATMAP_KEY = 'bijoy_bangla_pro_heatmap_v2';
+
+      let currentMode = 'random';
+      let randomLenFilter = 'all';
+      let randomShuffleQueue = [];
+      let randomQueuePos = 0;
+      let currentHardSet = 0;
+      let currentRowKey = 'home_u';
+      let currentFormalTpl = 0;
+      let jobDurationSec = 300;
+      let targetText = '';
+      let typedText = '';
+      let bijoyEngineOn = true;
+      let softKbdHide = true;
+      let kbdVisible = true;
+      let fingerGuideOn = false;
+      let soundEnabled = true;
+      let metronomeOn = false;
+      let metronomeTimer = null;
+      let fontSizePx = 24;
+      let pendingLink = false;
+      let pendingPreKar = '';
+      let mistakes = 0;
+      let totalKeystrokes = 0;
+      let startTime = null;
+      let timerInterval = null;
+      let countdownRemaining = 60;
+      let isFinished = false;
+      let audioCtx = null;
+      let deferredInstallPrompt = null;
+
+      const targetDisplay = document.getElementById('target-display');
+      const typingInput = document.getElementById('typing-input');
+      const typingCard = document.getElementById('typing-card');
+      const lessonTitleEl = document.getElementById('lesson-title');
+      const kbdContainer = document.getElementById('kbd-container');
+      const kbdPanel = document.getElementById('kbd-panel');
+      const resultCard = document.getElementById('result-card');
+      const countdownDisplay = document.getElementById('countdown-display');
+      const liveWordsDisplay = document.getElementById('live-words-display');
+
+      function normalizeNFC(str) {
+        return (str || '').normalize('NFC');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast-msg');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+          if (type === 'key') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.03, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+            osc.start(now);
+            osc.stop(now + 0.04);
+          } else if (type === 'error') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(190, now);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (type === 'done') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.setValueAtTime(880, now + 0.09);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.24);
+          }
+        } catch (e) {}
+      }
+
+      // 4. STORAGE (STATS + WEAK KEY HEATMAP)
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STATS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { bestWpm: 0, streak: 0, lastDate: '', totalChars: 0, sessions: 0, history: [] };
+      }
+
+      function saveStats(modeName, wpm, acc, words, miss, charsCount) {
+        const st = loadStats();
+        const today = new Date().toISOString().slice(0, 10);
+        if (st.lastDate !== today) {
+          st.streak = st.lastDate ? st.streak + 1 : 1;
+          st.lastDate = today;
+        }
+        if (wpm > st.bestWpm) st.bestWpm = wpm;
+        st.totalChars += charsCount;
+        st.sessions += 1;
+        st.history.unshift({
+          mode: modeName,
+          wpm,
+          acc,
+          words,
+          mistakes: miss,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        if (st.history.length > 25) st.history.pop();
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {}
+        refreshStatsUI();
+      }
+
+      function loadHeatmap() {
+        try {
+          const raw = localStorage.getItem(HEATMAP_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {};
+      }
+
+      function recordWeakChar(expectedChar) {
+        if (!expectedChar || expectedChar === ' ') return;
+        const hm = loadHeatmap();
+        hm[expectedChar] = (hm[expectedChar] || 0) + 1;
+        try { localStorage.setItem(HEATMAP_KEY, JSON.stringify(hm)); } catch (e) {}
+      }
+
+      function renderHeatmap() {
+        const container = document.getElementById('heatmap-container');
+        const topEl = document.getElementById('top-weak-keys');
+        if (!container) return;
+        const hm = loadHeatmap();
+        const entries = Object.entries(hm).sort((a, b) => b[1] - a[1]);
+        const maxErr = Math.max(1, ...Object.values(hm));
+
+        if (topEl) {
+          if (!entries.length) {
+            topEl.innerHTML = '<span class="text-[#78716C] dark:text-zinc-400">এখনো কোনো ভুল রেকর্ড হয়নি।</span>';
+          } else {
+            topEl.innerHTML = '<span class="font-semibold text-[#57534E] dark:text-zinc-300 mr-1">শীর্ষ দুর্বল অক্ষর:</span>' +
+              entries.slice(0, 8).map(([ch, cnt]) =>
+                `<span class="px-2 py-0.5 rounded-md bg-[#FFE4E6] dark:bg-rose-900/40 text-[#BE123C] dark:text-rose-200 font-bold">${ch} <span class="font-mono text-[10px]">(${cnt})</span></span>`
+              ).join('');
+          }
+        }
+
+        const specialSkip = new Set(['BACKSPACE','TAB','CAPS','ENTER','SHIFT_L','SHIFT_R','CTRL_L','CTRL_R','WIN_L','WIN_R','ALT_L','ALT_R','MENU','SPACE']);
+        container.innerHTML = '';
+        KBD_ROWS.slice(0, 4).forEach(row => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'flex items-center justify-center gap-0.5 sm:gap-1 w-full';
+          row.forEach(k => {
+            if (specialSkip.has(k)) return;
+            const unshiftChar = UNSHIFTED_MAP[k] || '';
+            const shiftKey = SHIFT_KEY_MAP[k] || k.toUpperCase();
+            const shiftChar = SHIFTED_MAP[shiftKey] || '';
+            const errCount = (hm[unshiftChar] || 0) + (hm[shiftChar] || 0);
+            let colorClass = 'bg-[#F0FDFA] dark:bg-[#27272A] border-[#99F6E4] dark:border-[#3F3F46] text-[#0F766E] dark:text-zinc-300';
+            if (errCount > 0) {
+              const ratio = errCount / maxErr;
+              if (ratio >= 0.6) colorClass = 'bg-[#FFE4E6] dark:bg-rose-900/50 border-[#FDA4AF] text-[#BE123C] dark:text-rose-200';
+              else if (ratio >= 0.25) colorClass = 'bg-[#FEF3C7] dark:bg-amber-900/40 border-[#FCD34D] text-[#B45309] dark:text-amber-200';
+            }
+            const cell = document.createElement('div');
+            cell.className = `flex-1 min-w-0 h-9 sm:h-10 rounded-md border flex flex-col items-center justify-center leading-none ${colorClass}`;
+            cell.title = `${k.toUpperCase()}: ${errCount} mistakes`;
+            cell.innerHTML = `<span class="bn-text text-xs sm:text-sm font-bold">${unshiftChar || k}</span><span class="text-[8px] font-mono opacity-80">${errCount || ''}</span>`;
+            rowEl.appendChild(cell);
+          });
+          container.appendChild(rowEl);
+        });
+      }
+
+      function startWeakKeyDrill() {
+        const hm = loadHeatmap();
+        const sorted = Object.entries(hm).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+        const pool = sorted.length ? sorted : ['ক', 'ত', 'দ', 'ব', 'ন', 'ম', 'া', 'ি'];
+        const tokens = [];
+        for (let i = 0; i < 28; i++) tokens.push(pool[Math.floor(Math.random() * pool.length)]);
+        currentMode = 'weakdrill';
+        document.getElementById('practice-section').classList.remove('hidden');
+        document.getElementById('stats-section').classList.add('hidden');
+        document.getElementById('cheat-section').classList.add('hidden');
+        document.getElementById('weak-hint-banner').classList.remove('hidden');
+        document.getElementById('weak-hint-text').textContent = sorted.length
+          ? `টার্গেট দুর্বল অক্ষরসমূহ: ${sorted.join('  ')}`
+          : 'এখনো ভুলের ডেটা নেই, তাই মৌলিক অক্ষর দিয়ে ড্রিল তৈরি করা হয়েছে।';
+        updateParaBadges(null, 0, 0);
+        resetSession(tokens.join(' '), 'দুর্বল অক্ষর প্র্যাকটিস (Weak Keys Drill)');
+      }
+
+      function refreshStatsUI() {
+        const st = loadStats();
+        document.getElementById('top-streak').textContent = st.streak;
+        document.getElementById('top-best').textContent = st.bestWpm;
+        document.getElementById('st-best-wpm').textContent = st.bestWpm;
+        document.getElementById('st-streak').textContent = st.streak + 'd';
+        document.getElementById('st-total-chars').textContent = st.totalChars;
+        document.getElementById('st-sessions').textContent = st.sessions;
+
+        const list = document.getElementById('history-list');
+        if (!st.history.length) {
+          list.innerHTML = '<div class="bn-text text-center text-[#78716C] py-6">এখনো কোনো সেশন সম্পন্ন হয়নি।</div>';
+        } else {
+          list.innerHTML = st.history.map(h => `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#F7F5F0] dark:bg-[#27272A] border border-[#E5E0D8] dark:border-[#3F3F46] rounded-xl px-3 py-2">
+              <div>
+                <div class="bn-text font-semibold text-[#1C1917] dark:text-[#FAFAFA]">${h.mode}</div>
+                <div class="text-[10px] text-[#78716C] font-mono">${h.time} • ${h.words} words • ${h.mistakes} mistakes</div>
+              </div>
+              <div class="flex items-center gap-3 font-mono font-bold">
+                <span class="text-[#0F766E] dark:text-teal-400">${h.wpm} WPM</span>
+                <span class="text-[#2563EB] dark:text-blue-400">${h.acc}%</span>
+              </div>
+            </div>
+          `).join('');
+        }
+        renderHeatmap();
+      }
+
+      // 5. RENDER 5-ROW PHYSICAL BIJOY CLASSIC KEYBOARD
+      function renderKeyboard() {
+        if (!kbdContainer) return;
+        kbdContainer.innerHTML = '';
+        KBD_ROWS.forEach(row => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'flex items-center justify-center gap-0.5 sm:gap-1 w-full';
+          row.forEach(k => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-finger', FINGER_MAP[k] || 'ri');
+
+            if (k === 'BACKSPACE') {
+              btn.className = 'kbd-key flex-[1.9] h-8 sm:h-11 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] hover:bg-[#F7F5F0] dark:hover:bg-zinc-700 flex items-center justify-center text-[8px] sm:text-[11px] font-semibold text-[#1C1917] dark:text-[#FAFAFA] px-1';
+              btn.setAttribute('data-code', 'backspace');
+              btn.setAttribute('data-key', 'backspace');
+              btn.textContent = 'backspace';
+              btn.addEventListener('click', () => handleBackspace());
+            } else if (k === 'TAB') {
+              btn.className = 'kbd-key flex-[1.45] h-8 sm:h-11 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] flex items-center justify-center text-[8px] sm:text-[11px] font-semibold text-[#57534E] dark:text-zinc-300';
+              btn.setAttribute('data-code', 'tab');
+              btn.textContent = 'tab';
+            } else if (k === 'ENTER') {
+              btn.className = 'kbd-key flex-[1.6] h-8 sm:h-11 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] flex items-center justify-center text-[8px] sm:text-[11px] font-semibold text-[#57534E] dark:text-zinc-300';
+              btn.setAttribute('data-code', 'enter');
+              btn.textContent = 'enter';
+            } else if (k === 'CAPS') {
+              btn.className = 'kbd-key flex-[1.7] h-8 sm:h-11 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] flex items-center justify-center text-[7px] sm:text-[10px] font-semibold text-[#57534E] dark:text-zinc-300 whitespace-nowrap px-0.5';
+              btn.setAttribute('data-code', 'caps');
+              btn.textContent = 'caps lock';
+            } else if (k === 'SHIFT_L' || k === 'SHIFT_R') {
+              const code = k === 'SHIFT_L' ? 'shift-left' : 'shift-right';
+              btn.className = 'kbd-key flex-[2.1] h-8 sm:h-11 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] hover:bg-[#F7F5F0] dark:hover:bg-zinc-700 flex items-center justify-center text-[8px] sm:text-xs font-semibold text-[#57534E] dark:text-zinc-300';
+              btn.setAttribute('data-code', code);
+              btn.setAttribute('data-key', 'shift');
+              btn.textContent = 'shift';
+            } else if (['CTRL_L', 'CTRL_R', 'WIN_L', 'WIN_R', 'ALT_L', 'ALT_R', 'MENU'].includes(k)) {
+              const labelMap = { CTRL_L: 'ctrl', CTRL_R: 'ctrl', WIN_L: 'win', WIN_R: 'win', ALT_L: 'alt', ALT_R: 'alt', MENU: '▤' };
+              btn.className = 'kbd-key flex-[1.15] h-8 sm:h-10 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] flex items-center justify-center text-[8px] sm:text-[10px] font-semibold text-[#57534E] dark:text-zinc-300';
+              btn.setAttribute('data-code', k.toLowerCase());
+              btn.textContent = labelMap[k];
+            } else if (k === 'SPACE') {
+              btn.className = 'kbd-key flex-[5.8] h-8 sm:h-10 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] hover:bg-[#F7F5F0] dark:hover:bg-zinc-700 flex items-center justify-center text-[9px] sm:text-xs font-semibold text-[#57534E] dark:text-zinc-300';
+              btn.setAttribute('data-code', 'space');
+              btn.setAttribute('data-key', 'space');
+              btn.textContent = 'space';
+              btn.addEventListener('click', () => processBijoyKey(' '));
+            } else {
+              const enUpper = k.toUpperCase();
+              const unshiftBn = UNSHIFTED_MAP[k] || '';
+              const shiftMapKey = SHIFT_KEY_MAP[k] || enUpper;
+              const shiftBn = SHIFTED_MAP[shiftMapKey] || '';
+              const isLetter = /^[a-z]$/.test(k);
+              const isNumber = /^[0-9]$/.test(k);
+              const topLeftLabel = isLetter ? enUpper : shiftMapKey;
+              const bottomLeftLabel = (!isLetter && (isNumber || ['-', '=', '[', ']', ';', "'", '\\', ',', '.', '/'].includes(k))) ? k : '';
+              const showShiftBn = shiftBn && shiftBn !== topLeftLabel && shiftBn !== shiftMapKey;
+              const showUnshiftBn = unshiftBn && unshiftBn !== bottomLeftLabel && unshiftBn !== k;
+
+              btn.className = 'kbd-key flex-1 min-w-0 h-8 sm:h-11 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] hover:bg-[#F7F5F0] dark:hover:bg-zinc-700 flex items-center justify-center';
+              btn.setAttribute('data-code', k.toLowerCase());
+              btn.setAttribute('data-key', k.toLowerCase());
+              btn.innerHTML = `
+                <span class="absolute top-[1px] left-[2px] sm:left-[3px] text-[6px] sm:text-[9px] font-mono text-[#78716C] dark:text-zinc-400 leading-none">${topLeftLabel}</span>
+                <span class="absolute top-[1px] right-[2px] sm:right-[3px] text-[6px] sm:text-[9px] bn-text text-[#A8A29E] dark:text-zinc-500 leading-none">${showShiftBn ? shiftBn : ''}</span>
+                <span class="absolute bottom-[1px] left-[2px] sm:left-[3px] text-[6px] sm:text-[9px] font-mono text-[#78716C] dark:text-zinc-400 leading-none">${bottomLeftLabel}</span>
+                <span class="absolute bottom-[1px] right-[2px] sm:right-[3px] bn-text text-[10px] sm:text-sm font-semibold text-[#1C1917] dark:text-[#FAFAFA] leading-none">${showUnshiftBn ? unshiftBn : ''}</span>
+              `;
+              btn.addEventListener('click', () => processBijoyKey(k));
+            }
+            rowEl.appendChild(btn);
+          });
+          kbdContainer.appendChild(rowEl);
+        });
+      }
+
+      function updateKeyboardHighlights() {
+        document.querySelectorAll('.kbd-key').forEach(el => {
+          el.classList.remove('next-key', 'shift-active', 'shift-highlight');
+        });
+
+        const normTarget = normalizeNFC(targetText);
+        const nextChar = normTarget[typedText.length] || '';
+        const info = CHAR_TO_KEY[nextChar] || null;
+
+        document.getElementById('next-key-bn').textContent = nextChar === ' ' ? '␣' : (nextChar || '✓');
+        document.getElementById('next-key-en').textContent = info ? info.en : '—';
+        document.getElementById('next-key-shift').classList.toggle('hidden', !(info && info.shift));
+
+        const total = normTarget.length;
+        const done = Math.min(typedText.length, total);
+        document.getElementById('progress-counter').textContent = `${done} / ${total}`;
+        document.getElementById('progress-bar').style.width = total > 0 ? `${Math.round((done / total) * 100)}%` : '0%';
+
+        if (info && info.code) {
+          const keyEl = kbdContainer.querySelector(`.kbd-key[data-code="${CSS.escape ? CSS.escape(info.code) : info.code}"]`);
+          if (keyEl) keyEl.classList.add('next-key');
+          if (info.shift) {
+            kbdContainer.querySelectorAll('.kbd-key[data-code="shift-left"], .kbd-key[data-code="shift-right"]')
+              .forEach(s => s.classList.add('shift-highlight'));
+          }
+        }
+      }
+
+      // 6. UNBROKEN WHOLE-WORD BANGLA RENDERING
+      function renderTargetText() {
+        const normTarget = normalizeNFC(targetText);
+        const normTyped = normalizeNFC(typedText);
+        const targetWords = normTarget.split(' ');
+        const typedWords = normTyped.split(' ');
+        const activeIdx = typedWords.length - 1;
+
+        targetDisplay.innerHTML = '';
+        targetWords.forEach((word, i) => {
+          const span = document.createElement('span');
+          span.className = 'bn-text inline-block mr-2 mb-1 px-1 rounded-md transition-colors';
+          span.textContent = word;
+
+          if (i < activeIdx) {
+            span.className += (typedWords[i] === word)
+              ? ' text-[#0F766E] dark:text-teal-400 font-medium'
+              : ' bg-[#FFE4E6] text-[#BE123C] dark:bg-rose-500/20 dark:text-rose-300 underline decoration-[#E11D48]';
+          } else if (i === activeIdx) {
+            const cur = typedWords[i] || '';
+            const okPrefix = word.startsWith(cur);
+            span.className += okPrefix
+              ? ' bg-[#0F766E] text-white font-semibold active-word shadow-sm'
+              : ' bg-[#BE123C] text-white font-semibold active-word shadow-sm';
+          } else {
+            span.className += ' text-[#57534E] dark:text-zinc-400';
+          }
+          targetDisplay.appendChild(span);
+        });
+
+        const activeEl = targetDisplay.querySelector('.active-word');
+        if (activeEl) activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      // 7. BIJOY CLASSIC ENGINE (WITH SPLIT-KAR ও-কার/ঔ-কার FIX)
+      function mapBijoyChar(rawKey, isShift) {
+        if (rawKey.length === 1 && /[a-zA-Z]/.test(rawKey)) {
+          const normKey = isShift ? rawKey.toUpperCase() : rawKey.toLowerCase();
+          return isShift ? SHIFTED_MAP[normKey] : UNSHIFTED_MAP[normKey];
+        }
+        return isShift ? (SHIFTED_MAP[rawKey] || UNSHIFTED_MAP[rawKey]) : (UNSHIFTED_MAP[rawKey] || SHIFTED_MAP[rawKey]);
+      }
+
+      function appendBijoyChar(ch) {
+        if (pendingLink) {
+          pendingLink = false;
+          const revKey = Object.entries(UNSHIFTED_MAP).find(([, v]) => v === ch)?.[0]
+            || Object.entries(SHIFTED_MAP).find(([, v]) => v === ch)?.[0];
+          if (revKey && VOWEL_AFTER_G[revKey]) {
+            typedText += VOWEL_AFTER_G[revKey];
+            return;
+          }
+          typedText += '্' + ch;
+          return;
+        }
+
+        if (ch === '্') {
+          pendingLink = true;
+          return;
+        }
+
+        if (PRE_BASE_KARS.has(ch)) {
+          pendingPreKar = ch;
+          return;
+        }
+
+        if (ch === 'া') {
+          if (typedText.endsWith('ে')) {
+            typedText = typedText.slice(0, -1) + 'ো';
+            return;
+          }
+          if (typedText.endsWith('ৈ')) {
+            typedText = typedText.slice(0, -1) + 'ৌ';
+            return;
+          }
+        }
+
+        if (pendingPreKar) {
+          typedText += ch + pendingPreKar;
+          pendingPreKar = '';
+          return;
+        }
+
+        typedText += ch;
+      }
+
+      function processBijoyKey(rawKey, isShift = false) {
+        if (isFinished) return;
+        startTimerIfNeeded();
+
+        if (rawKey === ' ') {
+          if (typedText.endsWith(' ') || typedText.length === 0) return;
+          pendingLink = false;
+          pendingPreKar = '';
+          typedText += ' ';
+          totalKeystrokes++;
+          playSound('key');
+          syncTypingUI();
+          return;
+        }
+
+        const mapped = mapBijoyChar(rawKey, isShift);
+        if (!mapped) return;
+
+        if (mapped === 'া' && pendingPreKar === 'ে') {
+          pendingPreKar = '';
+          typedText += 'ো';
+        } else if (mapped === 'া' && pendingPreKar === 'ৈ') {
+          pendingPreKar = '';
+          typedText += 'ৌ';
+        } else {
+          appendBijoyChar(mapped);
+        }
+
+        totalKeystrokes++;
+        const normTarget = normalizeNFC(targetText);
+        const wrongFound = !normTarget.startsWith(normalizeNFC(typedText));
+        if (wrongFound) {
+          mistakes++;
+          const missed = normTarget[Math.max(0, typedText.length - 1)];
+          recordWeakChar(missed);
+          playSound('error');
+          typingCard.classList.remove('shake-error');
+          void typingCard.offsetWidth;
+          typingCard.classList.add('shake-error');
+        } else {
+          playSound('key');
+        }
+        syncTypingUI();
+      }
+
+      function handleBackspace() {
+        if (isFinished) return;
+        if (pendingLink) { pendingLink = false; return; }
+        if (pendingPreKar) { pendingPreKar = ''; return; }
+        if (typedText.length > 0) {
+          typedText = typedText.slice(0, -1);
+          syncTypingUI();
+        }
+      }
+
+      function syncTypingUI() {
+        typedText = normalizeNFC(typedText);
+        typingInput.value = typedText;
+        renderTargetText();
+        updateKeyboardHighlights();
+        updateStats();
+        checkCompletion();
+      }
+
+      // 8. TIMER & STATS
+      function startTimerIfNeeded() {
+        if (startTime || isFinished) return;
+        startTime = Date.now();
+        timerInterval = setInterval(() => {
+          if (currentMode === 'speed1m' || currentMode === 'bankjob') {
+            const limit = currentMode === 'bankjob' ? jobDurationSec : 60;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            countdownRemaining = Math.max(0, limit - elapsed);
+            countdownDisplay.textContent = `${String(Math.floor(countdownRemaining / 60)).padStart(2, '0')}:${String(countdownRemaining % 60).padStart(2, '0')}`;
+            if (countdownRemaining <= 0) {
+              finishSession(currentMode === 'bankjob' ? 'সরকারি/ব্যাংক টাইপিং পরীক্ষা সম্পন্ন!' : '১ মিনিট স্পিড টেস্ট সম্পন্ন!');
+            }
+          }
+          updateStats();
+        }, 250);
+      }
+
+      function updateStats() {
+        const elapsedSec = startTime ? Math.max(1, (Date.now() - startTime) / 1000) : 0;
+        const mins = elapsedSec / 60;
+        const words = typedText.trim() ? typedText.trim().split(/\s+/).length : 0;
+        const grossWpm = mins > 0 ? Math.round((typedText.length / 5) / mins) : 0;
+        const netWpm = mins > 0 ? Math.max(0, Math.round(grossWpm - (mistakes / Math.max(0.25, mins)))) : 0;
+        const acc = totalKeystrokes > 0 ? Math.max(0, Math.round(((totalKeystrokes - mistakes) / totalKeystrokes) * 100)) : 100;
+
+        document.getElementById('stat-wpm').textContent = grossWpm;
+        document.getElementById('stat-net').textContent = netWpm;
+        document.getElementById('stat-acc').textContent = acc + '%';
+        document.getElementById('stat-mistakes').textContent = mistakes;
+        liveWordsDisplay.textContent = words;
+
+        const m = Math.floor(elapsedSec / 60);
+        const s = Math.floor(elapsedSec % 60);
+        document.getElementById('stat-time').textContent = `${m}:${String(s).padStart(2, '0')}`;
+      }
+
+      function checkCompletion() {
+        if (isFinished || currentMode === 'speed1m' || currentMode === 'bankjob') return;
+        if (normalizeNFC(typedText).trim().length >= normalizeNFC(targetText).trim().length && targetText.length > 0) {
+          finishSession('অভিনন্দন! সেশন সম্পন্ন হয়েছে');
+        }
+      }
+
+      function finishSession(titleText) {
+        isFinished = true;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        playSound('done');
+
+        const elapsedSec = startTime ? Math.max(1, (Date.now() - startTime) / 1000) : 1;
+        const mins = elapsedSec / 60;
+        const words = typedText.trim() ? typedText.trim().split(/\s+/).length : 0;
+        const grossWpm = Math.round((typedText.length / 5) / mins);
+        const netWpm = Math.max(0, Math.round(grossWpm - (mistakes / Math.max(0.25, mins))));
+        const acc = totalKeystrokes > 0 ? Math.max(0, Math.round(((totalKeystrokes - mistakes) / totalKeystrokes) * 100)) : 100;
+
+        document.getElementById('res-title').textContent = titleText;
+        document.getElementById('res-words').textContent = words;
+        document.getElementById('res-wpm').textContent = netWpm;
+        document.getElementById('res-acc').textContent = acc + '%';
+        document.getElementById('res-mistakes').textContent = mistakes;
+        resultCard.classList.remove('hidden');
+
+        if (currentMode === 'bankjob') {
+          document.getElementById('cert-gross').textContent = grossWpm;
+          document.getElementById('cert-net').textContent = netWpm;
+          document.getElementById('cert-acc').textContent = acc + '%';
+          document.getElementById('cert-words').textContent = words;
+          document.getElementById('cert-mistakes').textContent = mistakes;
+          document.getElementById('cert-date').textContent = new Date().toLocaleString('bn-BD');
+          document.getElementById('cert-modal').classList.remove('hidden');
+        }
+
+        saveStats(lessonTitleEl.textContent, netWpm, acc, words, mistakes, typedText.length);
+      }
+
+      function resetSession(text, title) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        startTime = null;
+        isFinished = false;
+        countdownRemaining = currentMode === 'bankjob' ? jobDurationSec : 60;
+        countdownDisplay.textContent = `${String(Math.floor(countdownRemaining / 60)).padStart(2, '0')}:${String(countdownRemaining % 60).padStart(2, '0')}`;
+        liveWordsDisplay.textContent = '0';
+        mistakes = 0;
+        totalKeystrokes = 0;
+        pendingLink = false;
+        pendingPreKar = '';
+        targetText = normalizeNFC((text || '').trim());
+        typedText = '';
+        typingInput.value = '';
+        lessonTitleEl.textContent = title;
+        resultCard.classList.add('hidden');
+        renderTargetText();
+        updateKeyboardHighlights();
+        updateStats();
+      }
+
+      // 9. FISHER-YATES NON-REPEATING SHUFFLE QUEUE & MODE SWITCHER
+      function fisherYatesShuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function rebuildRandomQueue() {
+        const pool = randomLenFilter === 'all'
+          ? RANDOM_PARAGRAPHS
+          : RANDOM_PARAGRAPHS.filter(p => p.len === randomLenFilter);
+        randomShuffleQueue = fisherYatesShuffle(pool.length ? pool : RANDOM_PARAGRAPHS);
+        randomQueuePos = 0;
+      }
+
+      function updateParaBadges(diffText, pos, total) {
+        const diffEl = document.getElementById('para-diff-badge');
+        const queueEl = document.getElementById('para-queue-badge');
+        if (!diffEl || !queueEl) return;
+        if (currentMode !== 'random' || !diffText) {
+          diffEl.classList.add('hidden');
+          queueEl.classList.add('hidden');
+          return;
+        }
+        diffEl.textContent = diffText;
+        diffEl.classList.remove('hidden');
+        queueEl.textContent = `প্যারা ${pos} / ${total}`;
+        queueEl.classList.remove('hidden');
+
+        if (diffText === 'কঠিন') {
+          diffEl.className = 'bn-text px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FFE4E6] text-[#BE123C] border border-[#FDA4AF] dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800';
+        } else if (diffText === 'মাঝারি') {
+          diffEl.className = 'bn-text px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FEF3C7] text-[#B45309] border border-[#FCD34D] dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800';
+        } else {
+          diffEl.className = 'bn-text px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800';
+        }
+      }
+
+      function pickRandomParagraph() {
+        if (!randomShuffleQueue.length || randomQueuePos >= randomShuffleQueue.length) {
+          rebuildRandomQueue();
+        }
+        const p = randomShuffleQueue[randomQueuePos];
+        const posNum = randomQueuePos + 1;
+        const totalNum = randomShuffleQueue.length;
+        randomQueuePos++;
+        updateParaBadges(p.diff, posNum, totalNum);
+        return p;
+      }
+
+      function buildSpeed1mStream() {
+        return fisherYatesShuffle(RANDOM_PARAGRAPHS).slice(0, 12).map(p => p.text).join(' ');
+      }
+
+      function buildRowPracticeText(rowKey) {
+        const def = ROW_PRACTICE_DEFS[rowKey] || ROW_PRACTICE_DEFS.home_u;
+        const out = [];
+        for (let i = 0; i < 20; i++) {
+          out.push(def.tokens[Math.floor(Math.random() * def.tokens.length)]);
+        }
+        return out.join(' ');
+      }
+
+      function setMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.mode === mode;
+          btn.className = active
+            ? 'nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-[#0F766E] text-white border-[#0F766E] shadow-sm'
+            : 'nav-tab bn-text shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-white dark:bg-[#18181B] text-[#1C1917] dark:text-[#FAFAFA] border-[#E5E0D8] dark:border-[#3F3F46] hover:border-[#0F766E]/60';
+        });
+
+        const isStats = mode === 'stats';
+        const isCheat = mode === 'cheat';
+        document.getElementById('practice-section').classList.toggle('hidden', isStats || isCheat);
+        document.getElementById('stats-section').classList.toggle('hidden', !isStats);
+        document.getElementById('cheat-section').classList.toggle('hidden', !isCheat);
+
+        if (isStats) { refreshStatsUI(); return; }
+        if (isCheat) return;
+
+        document.getElementById('ctrl-random').classList.toggle('hidden', mode !== 'random');
+        document.getElementById('ctrl-bankjob').classList.toggle('hidden', mode !== 'bankjob');
+        document.getElementById('ctrl-formal').classList.toggle('hidden', mode !== 'formal');
+        document.getElementById('ctrl-hard').classList.toggle('hidden', mode !== 'hard');
+        document.getElementById('ctrl-row').classList.toggle('hidden', mode !== 'rowpractice');
+        document.getElementById('hard-hint-banner').classList.toggle('hidden', mode !== 'hard');
+        document.getElementById('row-hint-banner').classList.toggle('hidden', mode !== 'rowpractice');
+        document.getElementById('weak-hint-banner').classList.add('hidden');
+        document.getElementById('speed1m-banner').classList.toggle('hidden', mode !== 'speed1m' && mode !== 'bankjob');
+        document.getElementById('custom-panel').classList.toggle('hidden', mode !== 'custom');
+
+        const subLabel = document.getElementById('mode-sub-label');
+        subLabel.classList.toggle('hidden', ['random','bankjob','formal','hard','rowpractice'].includes(mode));
+
+        if (mode === 'random') {
+          const p = pickRandomParagraph();
+          resetSession(p.text, p.title);
+        } else if (mode === 'bankjob') {
+          updateParaBadges(null, 0, 0);
+          const p = BANK_JOB_PASSAGES[Math.floor(Math.random() * BANK_JOB_PASSAGES.length)];
+          document.getElementById('countdown-title').textContent = `সরকারি/ব্যাংক পরীক্ষা (${jobDurationSec / 60} মিনিট)`;
+          resetSession(p.text, p.title);
+        } else if (mode === 'formal') {
+          updateParaBadges(null, 0, 0);
+          const tpl = FORMAL_TEMPLATES[currentFormalTpl] || FORMAL_TEMPLATES[0];
+          resetSession(tpl.text, tpl.title);
+        } else if (mode === 'hard') {
+          updateParaBadges(null, 0, 0);
+          const s = HARD_JUKTA_SETS[currentHardSet];
+          resetSession(s.text, s.title);
+        } else if (mode === 'rowpractice') {
+          updateParaBadges(null, 0, 0);
+          const def = ROW_PRACTICE_DEFS[currentRowKey] || ROW_PRACTICE_DEFS.home_u;
+          document.getElementById('row-hint-text').innerHTML =
+            `<strong>নির্বাচিত রো-এর ইংরেজি কি:</strong> <code class="font-mono font-bold px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50">${def.keysLabel}</code>`;
+          resetSession(buildRowPracticeText(currentRowKey), def.title);
+        } else if (mode === 'speed1m') {
+          updateParaBadges(null, 0, 0);
+          document.getElementById('countdown-title').textContent = '১ মিনিট স্পিড টেস্ট (60s Countdown)';
+          subLabel.textContent = '৬০ সেকেন্ডে যত বেশি সম্ভব নির্ভুল শব্দ টাইপ করুন';
+          resetSession(buildSpeed1mStream(), '১ মিনিট স্পিড টেস্ট');
+        } else if (SINGLE_MODES[mode]) {
+          updateParaBadges(null, 0, 0);
+          subLabel.textContent = SINGLE_MODES[mode].title;
+          resetSession(SINGLE_MODES[mode].text, SINGLE_MODES[mode].title);
+        } else if (mode === 'custom') {
+          updateParaBadges(null, 0, 0);
+          subLabel.textContent = 'নিজের বাংলা টেক্সট বা .txt ফাইল লোড করে প্র্যাকটিস করুন';
+        }
+      }
+
+      // 10. CHEAT SHEET
+      function renderCheatSheet(filter = '') {
+        const grid = document.getElementById('cheat-grid');
+        if (!grid) return;
+        const q = filter.trim().toLowerCase();
+        const items = [
+          ...Object.entries(UNSHIFTED_MAP).map(([en, bn]) => ({ en, bn, shift: false })),
+          ...Object.entries(SHIFTED_MAP).filter(([en, bn]) => en !== bn).map(([en, bn]) => ({ en, bn, shift: true }))
+        ].filter(it => !q || it.en.toLowerCase().includes(q) || it.bn.includes(q));
+
+        grid.innerHTML = items.map(it => `
+          <div class="rounded-xl border border-[#E5E0D8] dark:border-[#3F3F46] bg-[#F7F5F0] dark:bg-[#27272A] p-2 text-center">
+            <div class="text-[10px] font-mono font-semibold text-[#78716C]">${it.shift ? 'Shift+' : ''}${it.en}</div>
+            <div class="bn-text text-lg font-bold text-[#1C1917] dark:text-[#FAFAFA]">${it.bn}</div>
+          </div>
+        `).join('');
+      }
+
+      // 11. METRONOME
+      function restartMetronome() {
+        if (metronomeTimer) { clearInterval(metronomeTimer); metronomeTimer = null; }
+        if (!metronomeOn) return;
+        const bpm = Number(document.getElementById('metronome-bpm').value) || 60;
+        metronomeTimer = setInterval(() => {
+          if (!soundEnabled) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(880, now);
+            gain.gain.setValueAtTime(0.025, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+            osc.start(now);
+            osc.stop(now + 0.035);
+          } catch (err) {}
+        }, Math.round(60000 / bpm));
+      }
+
+      // 12. EVENT LISTENERS
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      document.querySelectorAll('.len-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          randomLenFilter = btn.dataset.len;
+          document.querySelectorAll('.len-btn').forEach(b => {
+            const active = b.dataset.len === randomLenFilter;
+            b.className = active
+              ? 'pill-btn len-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white'
+              : 'pill-btn len-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300';
+          });
+          rebuildRandomQueue();
+          const p = pickRandomParagraph();
+          resetSession(p.text, p.title);
+        });
+      });
+
+      document.querySelectorAll('.job-dur-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          jobDurationSec = Number(btn.dataset.dur);
+          document.querySelectorAll('.job-dur-btn').forEach(b => {
+            const active = Number(b.dataset.dur) === jobDurationSec;
+            b.className = active
+              ? 'pill-btn job-dur-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white'
+              : 'pill-btn job-dur-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300';
+          });
+          document.getElementById('countdown-title').textContent = `সরকারি/ব্যাংক পরীক্ষা (${jobDurationSec / 60} মিনিট)`;
+          resetSession(targetText, lessonTitleEl.textContent);
+        });
+      });
+
+      document.querySelectorAll('.formal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFormalTpl = Number(btn.dataset.tpl);
+          document.querySelectorAll('.formal-btn').forEach(b => {
+            const active = Number(b.dataset.tpl) === currentFormalTpl;
+            b.className = active
+              ? 'pill-btn formal-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white'
+              : 'pill-btn formal-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300';
+          });
+          const tpl = FORMAL_TEMPLATES[currentFormalTpl];
+          resetSession(tpl.text, tpl.title);
+        });
+      });
+
+      document.querySelectorAll('.hard-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentHardSet = Number(btn.dataset.set);
+          document.querySelectorAll('.hard-btn').forEach(b => {
+            const active = Number(b.dataset.set) === currentHardSet;
+            b.className = active
+              ? 'pill-btn hard-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white'
+              : 'pill-btn hard-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300';
+          });
+          const s = HARD_JUKTA_SETS[currentHardSet];
+          resetSession(s.text, s.title);
+        });
+      });
+
+      document.querySelectorAll('.row-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentRowKey = btn.dataset.row;
+          document.querySelectorAll('.row-btn').forEach(b => {
+            const active = b.dataset.row === currentRowKey;
+            b.className = active
+              ? 'pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white'
+              : 'pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300';
+          });
+          const def = ROW_PRACTICE_DEFS[currentRowKey];
+          document.getElementById('row-hint-text').innerHTML =
+            `<strong>নির্বাচিত রো-এর ইংরেজি কি:</strong> <code class="font-mono font-bold px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50">${def.keysLabel}</code>`;
+          resetSession(buildRowPracticeText(currentRowKey), def.title);
+        });
+      });
+
+      document.getElementById('btn-new-para').addEventListener('click', () => {
+        if (currentMode === 'random') {
+          const p = pickRandomParagraph();
+          resetSession(p.text, p.title);
+        } else if (currentMode === 'bankjob') {
+          const p = BANK_JOB_PASSAGES[Math.floor(Math.random() * BANK_JOB_PASSAGES.length)];
+          resetSession(p.text, p.title);
+        } else if (currentMode === 'rowpractice') {
+          resetSession(buildRowPracticeText(currentRowKey), ROW_PRACTICE_DEFS[currentRowKey].title);
+        } else if (currentMode === 'weakdrill') {
+          startWeakKeyDrill();
+        } else if (currentMode === 'speed1m') {
+          resetSession(buildSpeed1mStream(), '১ মিনিট স্পিড টেস্ট');
+        } else {
+          resetSession(targetText, lessonTitleEl.textContent);
+        }
+      });
+
+      document.getElementById('btn-restart').addEventListener('click', () => resetSession(targetText, lessonTitleEl.textContent));
+      document.getElementById('btn-res-next').addEventListener('click', () => document.getElementById('btn-new-para').click());
+
+      document.getElementById('btn-load-custom').addEventListener('click', () => {
+        const val = document.getElementById('custom-textarea').value.trim();
+        if (val) resetSession(val, 'কাস্টম টেক্সট');
+      });
+
+      document.getElementById('custom-file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '').trim();
+          document.getElementById('custom-textarea').value = text;
+          if (text) resetSession(text, `কাস্টম ফাইল: ${file.name}`);
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      document.getElementById('btn-engine-toggle').addEventListener('click', (e) => {
+        bijoyEngineOn = !bijoyEngineOn;
+        e.target.textContent = bijoyEngineOn ? 'Engine: Bijoy Classic' : 'Engine: Direct Unicode';
+      });
+
+      document.getElementById('btn-soft-kbd').addEventListener('click', (e) => {
+        softKbdHide = !softKbdHide;
+        typingInput.setAttribute('inputmode', softKbdHide ? 'none' : 'text');
+        e.target.textContent = softKbdHide ? 'Soft Kbd: Hide' : 'Soft Kbd: Show';
+        typingInput.focus();
+      });
+
+      document.getElementById('btn-toggle-kbd').addEventListener('click', (e) => {
+        kbdVisible = !kbdVisible;
+        kbdPanel.classList.toggle('hidden', !kbdVisible);
+        e.target.textContent = kbdVisible ? '⌨️ Hide Kbd' : '⌨️ Show Kbd';
+      });
+
+      document.getElementById('btn-finger-guide').addEventListener('click', (e) => {
+        fingerGuideOn = !fingerGuideOn;
+        kbdPanel.classList.toggle('finger-guide-on', fingerGuideOn);
+        document.getElementById('finger-legend').classList.toggle('hidden', !fingerGuideOn);
+        e.target.textContent = fingerGuideOn ? '🖐️ Finger Guide: On' : '🖐️ Finger Guide: Off';
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.target.textContent = soundEnabled ? '🔊' : '🔇';
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', (e) => {
+        document.documentElement.classList.toggle('dark');
+        e.target.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+      });
+
+      document.getElementById('btn-zen').addEventListener('click', () => document.body.classList.add('zen-mode'));
+      document.getElementById('exit-zen-btn').addEventListener('click', () => document.body.classList.remove('zen-mode'));
+
+      document.getElementById('btn-metronome').addEventListener('click', (e) => {
+        metronomeOn = !metronomeOn;
+        e.target.textContent = metronomeOn ? '⏱️ On' : '⏱️ Off';
+        restartMetronome();
+      });
+      document.getElementById('metronome-bpm').addEventListener('change', restartMetronome);
+
+      document.getElementById('btn-font-dec').addEventListener('click', () => {
+        fontSizePx = Math.max(16, fontSizePx - 2);
+        targetDisplay.style.fontSize = fontSizePx + 'px';
+        document.getElementById('font-size-label').textContent = fontSizePx;
+      });
+      document.getElementById('btn-font-inc').addEventListener('click', () => {
+        fontSizePx = Math.min(36, fontSizePx + 2);
+        targetDisplay.style.fontSize = fontSizePx + 'px';
+        document.getElementById('font-size-label').textContent = fontSizePx;
+      });
+
+      document.getElementById('btn-weak-quick').addEventListener('click', startWeakKeyDrill);
+      document.getElementById('btn-practice-weak').addEventListener('click', startWeakKeyDrill);
+      document.getElementById('btn-reset-heatmap').addEventListener('click', () => {
+        try { localStorage.removeItem(HEATMAP_KEY); } catch (e) {}
+        renderHeatmap();
+      });
+
+      document.getElementById('btn-clear-stats').addEventListener('click', () => {
+        try { localStorage.removeItem(STATS_KEY); } catch (e) {}
+        refreshStatsUI();
+      });
+
+      document.getElementById('cheat-search').addEventListener('input', (e) => renderCheatSheet(e.target.value));
+      document.getElementById('btn-print-cert').addEventListener('click', () => window.print());
+      document.getElementById('btn-close-cert').addEventListener('click', () => document.getElementById('cert-modal').classList.add('hidden'));
+
+      // PWA Install Handler
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } else {
+          showToast('Chrome/Edge মেনু থেকে "Add to Home screen" সিলেক্ট করে অফলাইন অ্যাপ হিসেবে ইনস্টল করুন।');
+        }
+      });
+
+      // Strict Anti-English Typing Capture
+      typingInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (document.body.classList.contains('zen-mode')) {
+            document.body.classList.remove('zen-mode');
+            return;
+          }
+          e.preventDefault();
+          resetSession(targetText, lessonTitleEl.textContent);
+          return;
+        }
+        if (!bijoyEngineOn) return;
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleBackspace();
+          return;
+        }
+        if (e.key === 'Tab' || e.key === 'Enter') {
+          e.preventDefault();
+          return;
+        }
+        if (e.key.length === 1) {
+          e.preventDefault();
+          processBijoyKey(e.key, e.shiftKey);
+        }
+      });
+
+      typingInput.addEventListener('input', () => {
+        if (!bijoyEngineOn) {
+          startTimerIfNeeded();
+          typedText = normalizeNFC(typingInput.value);
+          totalKeystrokes++;
+          renderTargetText();
+          updateKeyboardHighlights();
+          updateStats();
+          checkCompletion();
+          return;
+        }
+        const val = typingInput.value;
+        if (/[a-zA-Z]/.test(val)) {
+          const cleaned = val.replace(/[a-zA-Z]/g, '');
+          typingInput.value = cleaned;
+          typedText = normalizeNFC(cleaned);
+          syncTypingUI();
+        }
+      });
+
+      typingCard.addEventListener('click', (e) => {
+        if (!e.target.closest('button') && !e.target.closest('input') && !e.target.closest('textarea')) {
+          typingInput.focus();
+        }
+      });
+
+      // 13. SAFE BOOTSTRAPPER
+      function initApp() {
+        try {
+          renderKeyboard();
+          renderCheatSheet();
+          refreshStatsUI();
+          rebuildRandomQueue();
+          setMode('random');
+        } catch (err) {
+          console.error('Initialization error:', err);
+          showToast('অ্যাপ লোড করতে সমস্যা হয়েছে, পেজটি রিলোড করুন।');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
