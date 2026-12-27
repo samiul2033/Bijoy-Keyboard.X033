@@ -61,7 +61,7 @@
     ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(120, 113, 108, 0.55); }
 
-    /* Physical 5-Row Keyboard Keycaps & Highlights (No Neon Glows) */
+    /* Physical 5-Row Keyboard Keycaps & Highlights */
     .kbd-key {
       position: relative;
       transition: transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
@@ -680,8 +680,8 @@
       // Physical 5-Row Bijoy Keyboard Structure
       const KBD_ROWS = [
         ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'BACKSPACE'],
-        ['TAB', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']'],
-        ['CAPS', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', "'", '\\', 'ENTER'],
+        ['TAB', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\\'],
+        ['CAPS', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', "'", 'ENTER'],
         ['SHIFT_L', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 'SHIFT_R'],
         ['CTRL_L', 'WIN_L', 'ALT_L', 'SPACE', 'ALT_R', 'WIN_R', 'MENU', 'CTRL_R']
       ];
@@ -865,6 +865,7 @@
       let fontSizePx = 24;
       let pendingLink = false;
       let pendingPreKar = '';
+      let lastKeydownAt = 0;
       let mistakes = 0;
       let totalKeystrokes = 0;
       let startTime = null;
@@ -1095,7 +1096,7 @@
               btn.setAttribute('data-code', 'tab');
               btn.textContent = 'tab';
             } else if (k === 'ENTER') {
-              btn.className = 'kbd-key flex-[1.6] h-8 sm:h-11 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] flex items-center justify-center text-[8px] sm:text-[11px] font-semibold text-[#57534E] dark:text-zinc-300';
+              btn.className = 'kbd-key flex-[1.8] h-8 sm:h-11 rounded-md sm:rounded-lg border border-[#D6D0C6] dark:border-[#3F3F46] border-b-2 bg-white dark:bg-[#27272A] flex items-center justify-center text-[8px] sm:text-[11px] font-semibold text-[#57534E] dark:text-zinc-300';
               btn.setAttribute('data-code', 'enter');
               btn.textContent = 'enter';
             } else if (k === 'CAPS') {
@@ -1167,7 +1168,8 @@
         document.getElementById('progress-bar').style.width = total > 0 ? `${Math.round((done / total) * 100)}%` : '0%';
 
         if (info && info.code) {
-          const keyEl = kbdContainer.querySelector(`.kbd-key[data-code="${CSS.escape ? CSS.escape(info.code) : info.code}"]`);
+          const safeCode = (window.CSS && CSS.escape) ? CSS.escape(info.code) : info.code;
+          const keyEl = kbdContainer.querySelector(`.kbd-key[data-code="${safeCode}"]`);
           if (keyEl) keyEl.classList.add('next-key');
           if (info.shift) {
             kbdContainer.querySelectorAll('.kbd-key[data-code="shift-left"], .kbd-key[data-code="shift-right"]')
@@ -1180,37 +1182,50 @@
       function renderTargetText() {
         const normTarget = normalizeNFC(targetText);
         const normTyped = normalizeNFC(typedText);
-        const targetWords = normTarget.split(' ');
-        const typedWords = normTyped.split(' ');
-        const activeIdx = typedWords.length - 1;
+        if (!normTarget) {
+          targetDisplay.innerHTML = '';
+          return;
+        }
+        const tWords = normTarget.split(' ');
+        const uWords = normTyped.split(' ');
+        const activeIdx = Math.max(0, uWords.length - 1);
 
-        targetDisplay.innerHTML = '';
-        targetWords.forEach((word, i) => {
-          const span = document.createElement('span');
-          span.className = 'bn-text inline-block mr-2 mb-1 px-1 rounded-md transition-colors';
-          span.textContent = word;
-
+        let html = '';
+        for (let i = 0; i < tWords.length; i++) {
+          const tw = tWords[i];
+          const uw = uWords[i] !== undefined ? uWords[i] : '';
+          let cls = 'inline-block px-1 py-0.5 rounded-md mr-1.5 mb-1 transition-colors ';
           if (i < activeIdx) {
-            span.className += (typedWords[i] === word)
-              ? ' text-[#0F766E] dark:text-teal-400 font-medium'
-              : ' bg-[#FFE4E6] text-[#BE123C] dark:bg-rose-500/20 dark:text-rose-300 underline decoration-[#E11D48]';
+            cls += uw === tw
+              ? 'text-[#0F766E] dark:text-teal-400 font-medium'
+              : 'text-[#BE123C] dark:text-rose-400 bg-[#FFE4E6] dark:bg-rose-950/40 underline decoration-[#BE123C]';
           } else if (i === activeIdx) {
-            const cur = typedWords[i] || '';
-            const okPrefix = word.startsWith(cur);
-            span.className += okPrefix
-              ? ' bg-[#0F766E] text-white font-semibold active-word shadow-sm'
-              : ' bg-[#BE123C] text-white font-semibold active-word shadow-sm';
+            if (uw.length === 0 || tw.startsWith(uw)) {
+              cls += 'bg-[#0F766E] text-white font-semibold shadow-sm';
+            } else {
+              cls += 'bg-[#BE123C] text-white font-semibold shadow-sm';
+            }
           } else {
-            span.className += ' text-[#57534E] dark:text-zinc-400';
+            cls += 'text-[#57534E] dark:text-zinc-400';
           }
-          targetDisplay.appendChild(span);
-        });
+          html += `<span data-widx="${i}" class="${cls}">${tw}</span>`;
+        }
+        targetDisplay.innerHTML = html;
 
-        const activeEl = targetDisplay.querySelector('.active-word');
-        if (activeEl) activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        // Smooth auto-scroll active word into view
+        const activeEl = targetDisplay.querySelector(`[data-widx="${activeIdx}"]`);
+        if (activeEl) {
+          const top = activeEl.offsetTop;
+          const height = activeEl.offsetHeight;
+          const cScroll = targetDisplay.scrollTop;
+          const cHeight = targetDisplay.clientHeight;
+          if (top < cScroll || top + height > cScroll + cHeight) {
+            targetDisplay.scrollTo({ top: Math.max(0, top - 24), behavior: 'smooth' });
+          }
+        }
       }
 
-      // 7. BIJOY CLASSIC ENGINE (WITH SPLIT-KAR ও-কার/ঔ-কার FIX)
+      // 7. BIJOY CLASSIC ENGINE (WITH SPLIT-KAR ও-কার/ঔ-কার & ANTI-DOUBLE-HASANTA FIX)
       function mapBijoyChar(rawKey, isShift) {
         if (rawKey.length === 1 && /[a-zA-Z]/.test(rawKey)) {
           const normKey = isShift ? rawKey.toUpperCase() : rawKey.toLowerCase();
@@ -1225,24 +1240,61 @@
           const revKey = Object.entries(UNSHIFTED_MAP).find(([, v]) => v === ch)?.[0]
             || Object.entries(SHIFTED_MAP).find(([, v]) => v === ch)?.[0];
           if (revKey && VOWEL_AFTER_G[revKey]) {
-            typedText += VOWEL_AFTER_G[revKey];
+            if (typedText.endsWith('্')) {
+              typedText = typedText.slice(0, -1) + VOWEL_AFTER_G[revKey];
+            } else {
+              typedText += VOWEL_AFTER_G[revKey];
+            }
             return;
           }
-          typedText += '্' + ch;
+          // Strictly prevent consecutive hasanta (্্)
+          if (ch === '্') {
+            return;
+          }
+          if (!typedText.endsWith('্')) {
+            typedText += '্';
+          }
+          typedText += ch;
           return;
         }
 
         if (ch === '্') {
+          if (typedText.endsWith('্')) {
+            pendingLink = true;
+            return;
+          }
           pendingLink = true;
+          typedText += '্';
           return;
         }
 
+        // Pre-base kars (ি, ে, ৈ): only hold as pendingPreKar when starting a word
+        // or immediately after a space/hasanta/vowel sign; otherwise attach immediately
+        // to the preceding consonant so typing in either Bijoy or visual order stays in the current word.
         if (PRE_BASE_KARS.has(ch)) {
-          pendingPreKar = ch;
+          const prevChar = typedText.slice(-1);
+          const isConsonant = prevChar && /[\u0995-\u09B9\u09DC\u09DD\u09DF]/.test(prevChar);
+          if (isConsonant) {
+            typedText += ch;
+            pendingPreKar = '';
+          } else {
+            // If another pre-base kar was already pending, flush it first
+            if (pendingPreKar) {
+              typedText += pendingPreKar;
+            }
+            pendingPreKar = ch;
+          }
           return;
         }
 
+        // Post-base kars (া, ী, ু, ূ, ৃ): ALWAYS attach immediately to the current word
+        // and never get queued in pendingPreKar.
         if (ch === 'া') {
+          // Shift+F (অ) + f (া) => আ
+          if (typedText.endsWith('অ')) {
+            typedText = typedText.slice(0, -1) + 'আ';
+            return;
+          }
           if (typedText.endsWith('ে')) {
             typedText = typedText.slice(0, -1) + 'ো';
             return;
@@ -1251,6 +1303,23 @@
             typedText = typedText.slice(0, -1) + 'ৌ';
             return;
           }
+          if (pendingPreKar === 'ে') {
+            pendingPreKar = '';
+            typedText += 'ো';
+            return;
+          }
+          if (pendingPreKar === 'ৈ') {
+            pendingPreKar = '';
+            typedText += 'ৌ';
+            return;
+          }
+          typedText += 'া';
+          return;
+        }
+
+        if (ch === 'ী' || ch === 'ু' || ch === 'ূ' || ch === 'ৃ') {
+          typedText += ch;
+          return;
         }
 
         if (pendingPreKar) {
@@ -1267,20 +1336,38 @@
         startTimerIfNeeded();
 
         if (rawKey === ' ') {
-          if (typedText.endsWith(' ') || typedText.length === 0) return;
+          // Flush any pending pre-base kar into the current word before Space
+          // so a kar from the previous word NEVER leaks into the next word.
+          if (pendingPreKar) {
+            typedText += pendingPreKar;
+            pendingPreKar = '';
+          }
           pendingLink = false;
-          pendingPreKar = '';
+          lastKeydownAt = 0;
+          if (typedText.endsWith(' ') || typedText.length === 0) {
+            if (typingInput) typingInput.focus();
+            return;
+          }
           typedText += ' ';
           totalKeystrokes++;
           playSound('key');
           syncTypingUI();
+          if (typingInput) typingInput.focus();
           return;
         }
 
         const mapped = mapBijoyChar(rawKey, isShift);
         if (!mapped) return;
 
-        if (mapped === 'া' && pendingPreKar === 'ে') {
+        // Conjunct modifiers: রেফ (Shift+A -> র্)
+        if (mapped === 'র্' && !pendingLink) {
+          if (typedText.length > 0 && !typedText.endsWith(' ') && !typedText.endsWith('্')) {
+            const lastChar = typedText.slice(-1);
+            typedText = typedText.slice(0, -1) + 'র্' + lastChar;
+          } else {
+            typedText += 'র্';
+          }
+        } else if (mapped === 'া' && pendingPreKar === 'ে') {
           pendingPreKar = '';
           typedText += 'ো';
         } else if (mapped === 'া' && pendingPreKar === 'ৈ') {
@@ -1290,9 +1377,11 @@
           appendBijoyChar(mapped);
         }
 
+        typedText = normalizeNFC(typedText).replace(/্{2,}/g, '্');
+
         totalKeystrokes++;
         const normTarget = normalizeNFC(targetText);
-        const wrongFound = !normTarget.startsWith(normalizeNFC(typedText));
+        const wrongFound = !normTarget.startsWith(typedText);
         if (wrongFound) {
           mistakes++;
           const missed = normTarget[Math.max(0, typedText.length - 1)];
@@ -1309,16 +1398,22 @@
 
       function handleBackspace() {
         if (isFinished) return;
-        if (pendingLink) { pendingLink = false; return; }
-        if (pendingPreKar) { pendingPreKar = ''; return; }
+        if (pendingPreKar) {
+          pendingPreKar = '';
+          syncTypingUI();
+          return;
+        }
         if (typedText.length > 0) {
           typedText = typedText.slice(0, -1);
+          pendingLink = typedText.endsWith('্');
           syncTypingUI();
+        } else {
+          pendingLink = false;
         }
       }
 
       function syncTypingUI() {
-        typedText = normalizeNFC(typedText);
+        typedText = normalizeNFC(typedText).replace(/্{2,}/g, '্');
         typingInput.value = typedText;
         renderTargetText();
         updateKeyboardHighlights();
@@ -1645,7 +1740,7 @@
               ? 'pill-btn formal-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white'
               : 'pill-btn formal-btn bn-text px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300';
           });
-          const tpl = FORMAL_TEMPLATES[currentFormalTpl];
+          const tpl = FORMAL_TEMPLATES[currentFormalTpl] || FORMAL_TEMPLATES[0];
           resetSession(tpl.text, tpl.title);
         });
       });
@@ -1673,7 +1768,7 @@
               ? 'pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#0F766E] text-white'
               : 'pill-btn row-btn bn-text px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#F7F5F0] dark:bg-[#27272A] text-[#57534E] dark:text-zinc-300';
           });
-          const def = ROW_PRACTICE_DEFS[currentRowKey];
+          const def = ROW_PRACTICE_DEFS[currentRowKey] || ROW_PRACTICE_DEFS.home_u;
           document.getElementById('row-hint-text').innerHTML =
             `<strong>নির্বাচিত রো-এর ইংরেজি কি:</strong> <code class="font-mono font-bold px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50">${def.keysLabel}</code>`;
           resetSession(buildRowPracticeText(currentRowKey), def.title);
@@ -1687,12 +1782,13 @@
         } else if (currentMode === 'bankjob') {
           const p = BANK_JOB_PASSAGES[Math.floor(Math.random() * BANK_JOB_PASSAGES.length)];
           resetSession(p.text, p.title);
-        } else if (currentMode === 'rowpractice') {
-          resetSession(buildRowPracticeText(currentRowKey), ROW_PRACTICE_DEFS[currentRowKey].title);
-        } else if (currentMode === 'weakdrill') {
-          startWeakKeyDrill();
         } else if (currentMode === 'speed1m') {
           resetSession(buildSpeed1mStream(), '১ মিনিট স্পিড টেস্ট');
+        } else if (currentMode === 'rowpractice') {
+          const def = ROW_PRACTICE_DEFS[currentRowKey] || ROW_PRACTICE_DEFS.home_u;
+          resetSession(buildRowPracticeText(currentRowKey), def.title);
+        } else if (currentMode === 'weakdrill') {
+          startWeakKeyDrill();
         } else {
           resetSession(targetText, lessonTitleEl.textContent);
         }
@@ -1805,7 +1901,7 @@
         }
       });
 
-      // Strict Anti-English Typing Capture
+      // Strict Anti-English Typing Capture (prevents keydown + input double processing)
       typingInput.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           if (document.body.classList.contains('zen-mode')) {
@@ -1818,6 +1914,16 @@
         }
         if (!bijoyEngineOn) return;
         if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+        if (e.key === ' ' || e.code === 'Space') {
+          e.preventDefault();
+          e.stopPropagation();
+          lastKeydownAt = Date.now();
+          processBijoyKey(' ', false);
+          return;
+        }
+
+        lastKeydownAt = Date.now();
 
         if (e.key === 'Backspace') {
           e.preventDefault();
@@ -1845,12 +1951,18 @@
           checkCompletion();
           return;
         }
+        if (lastKeydownAt && Date.now() - lastKeydownAt < 80) {
+          typingInput.value = typedText;
+          return;
+        }
         const val = typingInput.value;
         if (/[a-zA-Z]/.test(val)) {
           const cleaned = val.replace(/[a-zA-Z]/g, '');
-          typingInput.value = cleaned;
-          typedText = normalizeNFC(cleaned);
+          typingInput.value = normalizeNFC(cleaned).replace(/্{2,}/g, '্');
+          typedText = typingInput.value;
           syncTypingUI();
+        } else {
+          typingInput.value = typedText;
         }
       });
 
